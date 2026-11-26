@@ -40,9 +40,9 @@ const library: Readonly<Record<Field, FieldEntry>> = {
   shear: { label: "(y, 0)", F: (_x, y) => [y, 0], divergence: () => 0, curl: () => -1 },
   gradient: { label: "(1 + x, y)", F: (x, y) => [1 + x, y], divergence: () => 2, curl: () => 0 },
   stretch: {
-    label: "(x<sup>2</sup>, y)",
-    F: (x, y) => [x * x, y],
-    divergence: (x) => 2 * x + 1,
+    label: "(x<sup>3</sup>, y)",
+    F: (x, y) => [x ** 3, y],
+    divergence: (x) => 3 * x * x + 1,
     curl: () => 0,
   },
   mixed: { label: "(xy, x − y)", F: (x, y) => [x * y, x - y], divergence: (_x, y) => y - 1, curl: (x) => 1 - x },

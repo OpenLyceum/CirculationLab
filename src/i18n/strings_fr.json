@@ -16,6 +16,8 @@
       },
       "controls": {
         "field": "Champ vectoriel",
+        "endpointA": "Extrémité A",
+        "endpointB": "Extrémité B",
         "progress": "Progression sur le trajet",
         "path": "Second chemin",
         "segment": "Segment droit",

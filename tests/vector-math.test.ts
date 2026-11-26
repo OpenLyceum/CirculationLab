@@ -95,6 +95,14 @@ describe("flux and circulation", () => {
     }
   });
 
+  it("shows a finite-size divergence difference in the cubic stretch field", () => {
+    const center = [0.6, -0.4] as const;
+    for (const size of [1, 0.5]) {
+      const average = probeTotals("stretch", squareEdges(center, size)).netFlux / size ** 2;
+      expect(average - divergence("stretch", center)).toBeCloseTo(size ** 2 / 4, 7);
+    }
+  });
+
   it("recovers the derivatives at different probe scales and locations", () => {
     for (const [field, expectedDivergence, expectedCurl] of [
       ["source", 2, 0],

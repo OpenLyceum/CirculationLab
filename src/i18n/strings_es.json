@@ -16,6 +16,8 @@
       },
       "controls": {
         "field": "Campo vectorial",
+        "endpointA": "Extremo A",
+        "endpointB": "Extremo B",
         "progress": "Avance en el recorrido",
         "path": "Segundo camino",
         "segment": "Segmento recto",

@@ -16,6 +16,8 @@
       },
       "controls": {
         "field": "Vector field",
+        "endpointA": "Endpoint A",
+        "endpointB": "Endpoint B",
         "progress": "Path progress",
         "path": "Second path",
         "segment": "Straight segment",

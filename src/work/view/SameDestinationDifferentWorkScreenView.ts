@@ -1,6 +1,6 @@
-import { Multilink } from "scenerystack/axon";
-import { Range, roundSymmetric } from "scenerystack/dot";
-import { Circle, DragListener, Node } from "scenerystack/scenery";
+import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
+import { Range, roundSymmetric, toFixedNumber, Vector2 } from "scenerystack/dot";
+import { Circle, DragListener, KeyboardDragListener, Node } from "scenerystack/scenery";
 import type { ScreenViewOptions } from "scenerystack/sim";
 import CirculationLabColors from "../../CirculationLabColors.js";
 import { canvasText, drawField, fieldChoices } from "../../common/FieldPlot.js";
@@ -67,11 +67,18 @@ export class SameDestinationDifferentWorkScreenView extends LabView {
     );
     const plain = (markup: string) => markup.replace(/<[^>]+>/g, "");
     const details = computed(
-      [formula, work, loop, verdict, progressProperty, pathProperty],
+      [formula, work, loop, verdict, ...properties],
       () =>
         `${canvasText(formula.value)}. A = (${format(startXProperty.value)}, ${format(startYProperty.value)}), B = (${format(endXProperty.value)}, ${format(endYProperty.value)}). ${s[`${pathProperty.value}StringProperty`].value}. t = ${format(progressProperty.value)}. ${plain(work.value)}. ${plain(loop.value)}. ${verdict.value}`,
     );
-    const plane = new Plane(new Range(-1.8, 1.8), new Range(-1.8, 1.8));
+    const xRange = startXProperty.range;
+    const yRange = startYProperty.range;
+    // A half-circle can extend by at most half the diagonal of the endpoint rectangle.
+    const radius = Math.hypot(xRange.getLength(), yRange.getLength()) / 2;
+    const plane = new Plane(
+      new Range(xRange.min - radius, xRange.max + radius),
+      new Range(yRange.min - radius, yRange.max + radius),
+    );
     const plot = new PlotCanvas(properties, (context, colors) => {
       plane.axes(context, colors);
       drawField(context, plane, fieldProperty.value, colors);
@@ -98,13 +105,17 @@ export class SameDestinationDifferentWorkScreenView extends LabView {
       plotLabel(context, "B", [b[0] + 8, b[1] + 18], colors.ink);
       plotLabel(context, canvasText(formula.value), [16, 25], colors.ink);
     });
-    // Grips on A and B. They are pointer-only: the endpoints keep their defaults for keyboard use.
-    const grip = (x: typeof startXProperty, y: typeof startYProperty) => {
+    const grip = (x: typeof startXProperty, y: typeof startYProperty, name: TReadOnlyProperty<string>) => {
       const node = new Circle(9, {
         fill: CirculationLabColors.textColorProperty,
         stroke: CirculationLabColors.panelBackgroundColorProperty,
         lineWidth: 2,
         cursor: "move",
+        tagName: "div",
+        ariaRole: "application",
+        focusable: true,
+        accessibleName: name,
+        accessibleNameBehavior: (_node, behavior, label) => ({ ...behavior, ariaLabel: label }),
       });
       node.touchArea = node.localBounds.dilated(10);
       const listener = new DragListener({
@@ -115,16 +126,39 @@ export class SameDestinationDifferentWorkScreenView extends LabView {
           y.value = y.range.constrainValue(roundSymmetric(my / SNAP) * SNAP);
         },
       });
+      const keyboard = new KeyboardDragListener({
+        dragDelta: SNAP,
+        shiftDragDelta: SNAP / 5,
+        positionProperty: {
+          get value() {
+            return new Vector2(x.value, -y.value);
+          },
+          set value(position: Vector2) {
+            x.value = x.range.constrainValue(toFixedNumber(position.x, 2));
+            y.value = y.range.constrainValue(toFixedNumber(-position.y, 2));
+          },
+        },
+      });
       node.addInputListener(listener);
+      node.addInputListener(keyboard);
       plot.addChild(node);
-      plot.addDisposable(listener, node);
-      Multilink.multilink([x, y], (px, py) => {
+      const layout = Multilink.multilink([x, y], (px, py) => {
         const [sx, sy] = plane.project([px, py]);
         node.setTranslation(sx, sy);
       });
+      plot.addDisposable({
+        dispose: () => {
+          layout.dispose();
+          node.removeInputListener(keyboard);
+          node.removeInputListener(listener);
+          keyboard.dispose();
+          listener.dispose();
+          node.dispose();
+        },
+      });
     };
-    grip(startXProperty, startYProperty);
-    grip(endXProperty, endYProperty);
+    grip(startXProperty, startYProperty, s.endpointAStringProperty);
+    grip(endXProperty, endYProperty, s.endpointBStringProperty);
     const listParent = new Node();
     super(
       {

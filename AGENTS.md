@@ -4,9 +4,9 @@ Sim-specific context for AI assistants. General SceneryStack guidance: [OpenLyce
 
 ## Project
 
-Circulation Lab (`circulation-lab`) teaches line integrals, flux and circulation, and the theorems of Green and Stokes. Every plane screen chooses its field from a combo box. The fields are uniform, source, rotation, half rotation, shear and gradient (constant divergence and curl), plus (x², y), (xy, x − y), (sin y, cos x) and a swirl whose spin reverses at r = √2. In those last four, divergence or curl varies from place to place.
+Circulation Lab (`circulation-lab`) teaches line integrals, flux and circulation, and the theorems of Green and Stokes. Every plane screen chooses its field from a combo box. The fields are uniform, source, rotation, half rotation, shear and gradient (constant divergence and curl), plus (x³, y), (xy, x − y), (sin y, cos x) and a swirl whose spin reverses at r = √2. In those last four, divergence or curl varies from place to place.
 
-- **Work:** the straight path from A to B and a chosen second path (half circle to the left or right, or up-across-down). Drag A or B; the grips are pointer-only. Readouts give W₁(t) and W₂(t), the loop integral (out along 1, back along 2) and whether the field is curl-free.
+- **Work:** the straight path from A to B and a chosen second path (half circle to the left or right, or up-across-down). Move A or B by dragging or with the arrow keys. Readouts give W₁(t) and W₂(t), the loop integral (out along 1, back along 2) and whether the field is curl-free.
 - **Gate:** a movable gate with adjustable length. Arrows along it show F · n.
 - **Div & Curl:** the square probe's net flux and circulation, each divided by area, beside the exact divergence and curl at the centre. Shrink the probe to watch the ratios converge. Edge arrows are scaled by each edge's contribution.
 - **Green:** a tiled region in the field. Cell circulations are written on the cells, shared edges cancel stage by stage (Back/Next), and readouts compare the boundary circulation with the curl integral (Gauss–Legendre on each cell).
