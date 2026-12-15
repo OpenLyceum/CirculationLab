@@ -108,7 +108,7 @@ export class OneRimTwoSurfacesScreenView extends LabView {
       plotLabel(context, SHAPE_LABELS[shape], [16, 25], colors.ink);
       plotLabel(context, "∇ × F = (0, 0, 1)", [16, 396], colors.ink);
     });
-    // Dragging sideways on the view turns it; the view-angle slider owns the keyboard path.
+    // Pointer-only: Dragging sideways on the view turns it; the view-angle slider owns the keyboard path.
     const turn = new Rectangle(0, 0, PLOT_WIDTH, PLOT_HEIGHT, { fill: "transparent", cursor: "ew-resize" });
     let lastX = 0;
     const turnListener = new DragListener({
