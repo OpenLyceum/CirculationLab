@@ -11,7 +11,7 @@
     "work": {
       "screenSummary": {
         "playArea": "Two paths from A to B in a vector field: the straight segment and a chosen path, each traced up to the progress t.",
-        "controlArea": "Choose the field and the second path, drag A or B, and move along the paths.",
+        "controlArea": "Choose the field and the second path, or draw your own, drag A or B, and move along the paths.",
         "interactionHint": "Find a field where the two paths take different work. What does the loop integral tell you?"
       },
       "controls": {
@@ -26,14 +26,18 @@
         "detour": "Up, across and down",
         "loop": "Out along 1, back along 2",
         "conservative": "∇ × F = 0 everywhere, so the work depends only on A and B.",
-        "notConservative": "∇ × F ≠ 0 here, so the work can depend on the path."
+        "notConservative": "∇ × F ≠ 0 here, so the work can depend on the path.",
+        "freehand": "Your own path (draw it)",
+        "pen": "Drawing pen",
+        "drawHint": "Drag on the plot to draw path 2. It leaves A, follows your stroke, and is joined to B. Or use the arrow keys on the drawing pen.",
+        "clearDrawing": "Clear drawing"
       },
       "heading": "Same Destination, Different Work"
     },
     "gate": {
       "screenSummary": {
         "playArea": "A movable gate in a vector field, with its normal n and arrows showing F · n along the gate.",
-        "controlArea": "Choose the field, move and turn the gate, change its length, or flip its normal.",
+        "controlArea": "Choose the field, drag the gate to move it, drag either end to turn or resize it, or flip its normal.",
         "interactionHint": "Where along the gate does the field cross it most? Turn the gate until the flux is zero."
       },
       "controls": {
@@ -43,14 +47,16 @@
         "y": "Gate center y",
         "angle": "Gate angle",
         "flipped": "Flip the normal",
-        "length": "Gate length"
+        "length": "Gate length",
+        "endA": "Gate end 1",
+        "endB": "Gate end 2"
       },
       "heading": "Flux Through a Gate"
     },
     "probe": {
       "screenSummary": {
         "playArea": "A square probe in a vector field, with each side's contribution drawn to scale.",
-        "controlArea": "Choose the field, move the probe, shrink it, and switch between flux and circulation.",
+        "controlArea": "Choose the field, drag the probe to move it, drag its corner to shrink it, and switch between flux and circulation.",
         "interactionHint": "Shrink the square in a field whose divergence changes. Which numbers do the ratios approach?"
       },
       "controls": {
@@ -60,14 +66,15 @@
         "y": "Probe y",
         "size": "Probe side length",
         "circulation": "Show circulation on edges",
-        "limit": "At the centre:"
+        "limit": "At the centre:",
+        "corner": "Probe corner"
       },
       "heading": "Divergence vs. Curl"
     },
     "green": {
       "screenSummary": {
         "playArea": "A tiled region in a vector field, with each cell's circulation, then the shared edges cancelling, then the outer boundary.",
-        "controlArea": "Choose the field and region, set the number of cells, and step through the stages.",
+        "controlArea": "Choose the field and region, set the number of cells, step through the stages, and click a cell to see its own circulation.",
         "interactionHint": "Compare the boundary circulation with the integral of the curl. Why do the inner edges not count?"
       },
       "controls": {
@@ -80,7 +87,10 @@
         "field": "Vector field",
         "back": "Back",
         "next": "Next",
-        "cellSum": "Sum of cell circulations"
+        "cellSum": "Sum of cell circulations",
+        "cellPicker": "Cell picker",
+        "selected": "Selected cell",
+        "curlEstimate": "(∇ × F)<sub>z</sub> at its centre × ΔA"
       },
       "heading": "Green’s Theorem by Cancellation"
     },

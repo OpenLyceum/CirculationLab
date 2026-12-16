@@ -69,6 +69,12 @@ export const GATE_LENGTH_MAX = 2.4;
 /** Default Simpson panels for path integrals. */
 export const SIMPSON_PANELS = 64;
 
+/** Work screen drawing: a new point needs this much distance from the last (plane units). */
+export const STROKE_MIN_STEP = 0.05;
+
+/** Work screen drawing: the most points a drawn path keeps. */
+export const STROKE_MAX_POINTS = 240;
+
 CirculationLabNamespace.register("CirculationLabConstants", {
   SCREEN_VIEW_MARGIN,
   PANEL_CORNER_RADIUS,
@@ -85,4 +91,6 @@ CirculationLabNamespace.register("CirculationLabConstants", {
   GATE_LENGTH_MIN,
   GATE_LENGTH_MAX,
   SIMPSON_PANELS,
+  STROKE_MIN_STEP,
+  STROKE_MAX_POINTS,
 });

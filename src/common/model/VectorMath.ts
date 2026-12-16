@@ -96,7 +96,11 @@ function simpson(g: (t: number) => number, from: number, to: number, panels = SI
 }
 
 /** A path r(t) for t ∈ [0, 1], smooth between its optional `corners` (values of t). */
-export type Path = ((t: number) => Point) & { readonly corners?: readonly number[] };
+export type Path = ((t: number) => Point) & {
+  readonly corners?: readonly number[];
+  /** Simpson panels per smooth piece, for paths with many short pieces (default SIMPSON_PANELS). */
+  readonly panels?: number;
+};
 
 /**
  * ∫ F · dr (work) or ∫ F · n ds (flux, n = r′ turned clockwise, to the right of travel)
@@ -123,9 +127,58 @@ export function lineIntegral(field: Field, path: Path, end = 1, flux = false): n
       },
       low,
       high,
+      path.panels,
     );
   }
   return total;
+}
+
+/** Simpson panels per piece of a polyline: its pieces are short and straight. */
+const POLYLINE_PANELS = 8;
+
+/**
+ * The polyline through `points` at constant speed, t ∈ [0, 1], with a corner at each vertex.
+ * Repeated points are dropped; a single point gives a path that stays put.
+ */
+export function polylinePath(points: readonly Point[]): Path {
+  const vertices = points.filter((point, i) => {
+    const previous = points[i - 1];
+    return !previous || Math.hypot(point[0] - previous[0], point[1] - previous[1]) > 1e-9;
+  });
+  const lengths = [0];
+  for (let i = 1; i < vertices.length; i++) {
+    const [ax, ay] = vertices[i - 1] ?? [0, 0];
+    const [bx, by] = vertices[i] ?? [0, 0];
+    lengths.push((lengths[i - 1] ?? 0) + Math.hypot(bx - ax, by - ay));
+  }
+  const total = lengths[lengths.length - 1] ?? 0;
+  const first = vertices[0] ?? [0, 0];
+  if (total === 0) {
+    return () => first;
+  }
+  return Object.assign(
+    (t: number): Point => {
+      const distance = Math.max(0, Math.min(1, t)) * total;
+      // The last vertex at or before this distance, by bisection.
+      let low = 0;
+      let high = lengths.length - 1;
+      while (high - low > 1) {
+        const middle = (low + high) >> 1;
+        if ((lengths[middle] ?? 0) <= distance) {
+          low = middle;
+        } else {
+          high = middle;
+        }
+      }
+      const [ax, ay] = vertices[low] ?? first;
+      const [bx, by] = vertices[high] ?? first;
+      const from = lengths[low] ?? 0;
+      const span = (lengths[high] ?? from) - from;
+      const s = span > 0 ? (distance - from) / span : 0;
+      return [ax + (bx - ax) * s, ay + (by - ay) * s];
+    },
+    { corners: lengths.slice(1, -1).map((length) => length / total), panels: POLYLINE_PANELS },
+  );
 }
 
 /** The paths from A to B on the Work screen. */

@@ -15,6 +15,7 @@ import {
   lineIntegral,
   pathBetween,
   pathKinds,
+  polylinePath,
   probeTotals,
   squareEdges,
   stokesTotals,
@@ -35,6 +36,36 @@ describe("work along paths", () => {
         expect(spread).toBeGreaterThan(1e-3);
       }
     }
+  });
+
+  it("follows a drawn polyline, path-independently only for curl-free fields", () => {
+    const zigzag = polylinePath([
+      [-1, 0],
+      [-0.6, 0.9],
+      [-0.2, -0.7],
+      [0.3, 1.1],
+      [0.7, -0.4],
+      [1, 0.3],
+    ]);
+    expect(zigzag(0)).toEqual([-1, 0]);
+    expect(zigzag(1)[0]).toBeCloseTo(1, 12);
+    expect(zigzag(1)[1]).toBeCloseTo(0.3, 12);
+    const straight = pathBetween("segment", [-1, 0], [1, 0.3]);
+    for (const field of fields) {
+      const gap = Math.abs(lineIntegral(field, zigzag) - lineIntegral(field, straight));
+      if (isConservative(field)) {
+        expect(gap, field).toBeLessThan(1e-6);
+      }
+    }
+    expect(Math.abs(lineIntegral("rotation", zigzag) - lineIntegral("rotation", straight))).toBeGreaterThan(0.1);
+    // Repeated points are ignored; a single point stays put.
+    const doubled = polylinePath([
+      [0, 0],
+      [0, 0],
+      [1, 0],
+    ]);
+    expect(doubled(0.5)).toEqual([0.5, 0]);
+    expect(lineIntegral("uniform", polylinePath([[0.2, 0.2]]))).toBe(0);
   });
 
   it("matches the potential for the gradient field and the swept area for the rotation", () => {

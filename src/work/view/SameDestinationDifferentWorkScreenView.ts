@@ -1,11 +1,12 @@
-import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
-import { Range, roundSymmetric, toFixedNumber, Vector2 } from "scenerystack/dot";
-import { Circle, DragListener, KeyboardDragListener, Node } from "scenerystack/scenery";
+import type { TReadOnlyProperty } from "scenerystack/axon";
+import { Range, type Vector2 } from "scenerystack/dot";
+import { DragListener, Node, Rectangle } from "scenerystack/scenery";
 import type { ScreenViewOptions } from "scenerystack/sim";
-import CirculationLabColors from "../../CirculationLabColors.js";
+import { PLOT_HEIGHT, PLOT_WIDTH } from "../../CirculationLabConstants.js";
 import { canvasText, drawField, fieldChoices } from "../../common/FieldPlot.js";
 import {
   arrow,
+  button,
   comboBox,
   computed,
   dot,
@@ -17,22 +18,17 @@ import {
   plotLabel,
   slider,
 } from "../../common/LabView.js";
-import {
-  fieldLabel,
-  fields,
-  isConservative,
-  lineIntegral,
-  type PathKind,
-  type Point,
-  pathBetween,
-  pathKinds,
-} from "../../common/model/VectorMath.js";
+import { fieldLabel, fields, isConservative, lineIntegral, type Point } from "../../common/model/VectorMath.js";
+import { addPointGrip } from "../../common/PointGrip.js";
 import { StringManager } from "../../i18n/StringManager.js";
-import type { SameDestinationDifferentWorkModel } from "../model/SameDestinationDifferentWorkModel.js";
+import {
+  type SameDestinationDifferentWorkModel,
+  type WorkPath,
+  workPaths,
+} from "../model/SameDestinationDifferentWorkModel.js";
 
-const PATH_SAMPLES = 90;
-/** Endpoints snap to this grid while dragged. */
-const SNAP = 0.05;
+// Enough samples to follow a drawn path through its corners.
+const PATH_SAMPLES = 240;
 
 export class SameDestinationDifferentWorkScreenView extends LabView {
   public constructor(model: SameDestinationDifferentWorkModel, options?: ScreenViewOptions) {
@@ -48,10 +44,11 @@ export class SameDestinationDifferentWorkScreenView extends LabView {
       endYProperty,
       properties,
     } = model;
-    const start = (): Point => [startXProperty.value, startYProperty.value];
-    const end = (): Point => [endXProperty.value, endYProperty.value];
-    const straight = () => pathBetween("segment", start(), end());
-    const chosen = () => pathBetween(pathProperty.value, start(), end());
+    const start = (): Point => model.start;
+    const end = (): Point => model.end;
+    const straight = () => model.straightPath;
+    const chosen = () => model.chosenPath;
+    const drawing = () => pathProperty.value === "freehand";
     const formula = computed([fieldProperty], () => `F = ${fieldLabel(fieldProperty.value)}`);
     const work = computed(properties, () => {
       const t = progressProperty.value;
@@ -69,16 +66,15 @@ export class SameDestinationDifferentWorkScreenView extends LabView {
     const details = computed(
       [formula, work, loop, verdict, ...properties],
       () =>
-        `${canvasText(formula.value)}. A = (${format(startXProperty.value)}, ${format(startYProperty.value)}), B = (${format(endXProperty.value)}, ${format(endYProperty.value)}). ${s[`${pathProperty.value}StringProperty`].value}. t = ${format(progressProperty.value)}. ${plain(work.value)}. ${plain(loop.value)}. ${verdict.value}`,
+        `${canvasText(formula.value)}. A = (${format(startXProperty.value)}, ${format(startYProperty.value)}), B = (${format(endXProperty.value)}, ${format(endYProperty.value)}). ${s[`${pathProperty.value}StringProperty`].value}${drawing() ? ` (${model.strokeProperty.value.length})` : ""}. t = ${format(progressProperty.value)}. ${plain(work.value)}. ${plain(loop.value)}. ${verdict.value}`,
     );
     const xRange = startXProperty.range;
     const yRange = startYProperty.range;
     // A half-circle can extend by at most half the diagonal of the endpoint rectangle.
     const radius = Math.hypot(xRange.getLength(), yRange.getLength()) / 2;
-    const plane = new Plane(
-      new Range(xRange.min - radius, xRange.max + radius),
-      new Range(yRange.min - radius, yRange.max + radius),
-    );
+    const planeX = new Range(xRange.min - radius, xRange.max + radius);
+    const planeY = new Range(yRange.min - radius, yRange.max + radius);
+    const plane = new Plane(planeX, planeY);
     const plot = new PlotCanvas(properties, (context, colors) => {
       plane.axes(context, colors);
       drawField(context, plane, fieldProperty.value, colors);
@@ -105,58 +101,51 @@ export class SameDestinationDifferentWorkScreenView extends LabView {
       plotLabel(context, "B", [b[0] + 8, b[1] + 18], colors.ink);
       plotLabel(context, canvasText(formula.value), [16, 25], colors.ink);
     });
-    const grip = (x: typeof startXProperty, y: typeof startYProperty, name: TReadOnlyProperty<string>) => {
-      const node = new Circle(9, {
-        fill: CirculationLabColors.textColorProperty,
-        stroke: CirculationLabColors.panelBackgroundColorProperty,
-        lineWidth: 2,
-        cursor: "move",
-        tagName: "div",
-        ariaRole: "application",
-        focusable: true,
-        accessibleName: name,
-        accessibleNameBehavior: (_node, behavior, label) => ({ ...behavior, ariaLabel: label }),
-      });
-      node.touchArea = node.localBounds.dilated(10);
-      const listener = new DragListener({
-        drag: (event) => {
-          const local = plot.globalToLocalPoint(event.pointer.point);
-          const [mx, my] = plane.unproject([local.x, local.y]);
-          x.value = x.range.constrainValue(roundSymmetric(mx / SNAP) * SNAP);
-          y.value = y.range.constrainValue(roundSymmetric(my / SNAP) * SNAP);
-        },
-      });
-      const keyboard = new KeyboardDragListener({
-        dragDelta: SNAP,
-        shiftDragDelta: SNAP / 5,
-        positionProperty: {
-          get value() {
-            return new Vector2(x.value, -y.value);
-          },
-          set value(position: Vector2) {
-            x.value = x.range.constrainValue(toFixedNumber(position.x, 2));
-            y.value = y.range.constrainValue(toFixedNumber(-position.y, 2));
-          },
-        },
-      });
-      node.addInputListener(listener);
-      node.addInputListener(keyboard);
-      plot.addChild(node);
-      const layout = Multilink.multilink([x, y], (px, py) => {
-        const [sx, sy] = plane.project([px, py]);
-        node.setTranslation(sx, sy);
-      });
-      plot.addDisposable({
-        dispose: () => {
-          layout.dispose();
-          node.removeInputListener(keyboard);
-          node.removeInputListener(listener);
-          keyboard.dispose();
-          listener.dispose();
-          node.dispose();
-        },
-      });
+    // Freehand: drag anywhere to draw a new stroke. Pointer only; the pen grip below is the
+    // keyboard way to draw, and both add to the same stroke.
+    const toModel = (point: Vector2): Point => {
+      const local = plot.globalToLocalPoint(point);
+      const [x, y] = plane.unproject([local.x, local.y]);
+      return [planeX.constrainValue(x), planeY.constrainValue(y)];
     };
+    const canvas = new Rectangle(0, 0, PLOT_WIDTH, PLOT_HEIGHT, { fill: "transparent", cursor: "crosshair" });
+    const pencil = new DragListener({
+      start: (event) => {
+        model.clearDrawing();
+        model.draw(toModel(event.pointer.point), true);
+      },
+      drag: (event) => model.draw(toModel(event.pointer.point)),
+    });
+    canvas.addInputListener(pencil);
+    canvas.addDisposable(pencil);
+    plot.addChild(canvas);
+    plot.addDisposable(canvas);
+    const pen = addPointGrip(plot, plane, {
+      name: s.penStringProperty,
+      position: () => model.penPosition,
+      moveTo: ([x, y]) => model.draw([planeX.constrainValue(x), planeY.constrainValue(y)]),
+      dependencies: [model.strokeProperty, startXProperty, startYProperty],
+      cursor: "crosshair",
+    });
+    const clear = button(s.clearDrawingStringProperty, () => model.clearDrawing());
+    const hint = computed([pathProperty, s.drawHintStringProperty], () =>
+      drawing() ? s.drawHintStringProperty.value : "",
+    );
+    pathProperty.link(() => {
+      canvas.pickable = drawing();
+      pen.visible = drawing();
+      clear.visible = drawing();
+    });
+    const grip = (x: typeof startXProperty, y: typeof startYProperty, name: TReadOnlyProperty<string>) =>
+      addPointGrip(plot, plane, {
+        name,
+        position: () => [x.value, y.value],
+        moveTo: ([px, py]) => {
+          x.value = x.range.constrainValue(px);
+          y.value = y.range.constrainValue(py);
+        },
+        dependencies: [x, y],
+      });
     grip(startXProperty, startYProperty, s.endpointAStringProperty);
     grip(endXProperty, endYProperty, s.endpointBStringProperty);
     const listParent = new Node();
@@ -171,15 +160,16 @@ export class SameDestinationDifferentWorkScreenView extends LabView {
           comboBox(fieldProperty, fieldChoices(fields), listParent, s.fieldStringProperty),
           comboBox(
             pathProperty,
-            pathKinds
+            workPaths
               .filter((kind) => kind !== "segment")
-              .map((kind: PathKind) => ({ value: kind, label: s[`${kind}StringProperty`] })),
+              .map((kind: WorkPath) => ({ value: kind, label: s[`${kind}StringProperty`] })),
             listParent,
             s.pathStringProperty,
           ),
+          clear,
           slider(s.progressStringProperty, progressProperty, 0.02),
         ],
-        readouts: [formula, work, loop, verdict],
+        readouts: [formula, work, loop, verdict, hint],
         reset: () => model.reset(),
       },
       options,

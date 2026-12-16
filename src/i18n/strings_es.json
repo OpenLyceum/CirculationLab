@@ -11,7 +11,7 @@
     "work": {
       "screenSummary": {
         "playArea": "Dos caminos de A a B en un campo vectorial: el segmento recto y un camino elegido, trazados hasta el avance t.",
-        "controlArea": "Elige el campo y el segundo camino, arrastra A o B y avanza por los caminos.",
+        "controlArea": "Elige el campo y el segundo camino, o dibuja el tuyo, arrastra A o B y avanza por los caminos.",
         "interactionHint": "Encuentra un campo en el que los dos caminos den trabajos distintos. ¿Qué dice la integral sobre el lazo?"
       },
       "controls": {
@@ -26,14 +26,18 @@
         "detour": "Subir, cruzar y bajar",
         "loop": "Ida por 1, vuelta por 2",
         "conservative": "∇ × F = 0 en todas partes, así que el trabajo solo depende de A y B.",
-        "notConservative": "∇ × F ≠ 0 aquí, así que el trabajo puede depender del camino."
+        "notConservative": "∇ × F ≠ 0 aquí, así que el trabajo puede depender del camino.",
+        "freehand": "Tu propio camino (dibújalo)",
+        "pen": "Lápiz de dibujo",
+        "drawHint": "Arrastra sobre el gráfico para dibujar el camino 2. Sale de A, sigue tu trazo y se une a B. También puedes usar las flechas en el lápiz.",
+        "clearDrawing": "Borrar dibujo"
       },
       "heading": "Mismo destino, distinto trabajo"
     },
     "gate": {
       "screenSummary": {
         "playArea": "Una puerta móvil en un campo vectorial, con su normal n y flechas que muestran F · n a lo largo de la puerta.",
-        "controlArea": "Elige el campo, mueve y gira la puerta, cambia su longitud o invierte su normal.",
+        "controlArea": "Elige el campo, arrastra la puerta para moverla, arrastra un extremo para girarla o cambiar su longitud, o invierte su normal.",
         "interactionHint": "¿Dónde atraviesa más el campo la puerta? Gírala hasta que el flujo sea cero."
       },
       "controls": {
@@ -43,14 +47,16 @@
         "y": "Coordenada y del centro",
         "angle": "Ángulo del segmento",
         "flipped": "Invertir la normal",
-        "length": "Longitud de la puerta"
+        "length": "Longitud de la puerta",
+        "endA": "Extremo 1 del segmento",
+        "endB": "Extremo 2 del segmento"
       },
       "heading": "Flujo a través de un segmento"
     },
     "probe": {
       "screenSummary": {
         "playArea": "Una sonda cuadrada en un campo vectorial, con la contribución de cada lado a escala.",
-        "controlArea": "Elige el campo, mueve la sonda, redúcela y alterna entre flujo y circulación.",
+        "controlArea": "Elige el campo, arrastra la sonda para moverla, arrastra su esquina para reducirla y alterna entre flujo y circulación.",
         "interactionHint": "Reduce el cuadrado en un campo cuya divergencia cambia. ¿A qué números tienden los cocientes?"
       },
       "controls": {
@@ -60,14 +66,15 @@
         "y": "Coordenada y de la sonda",
         "size": "Lado del cuadrado",
         "circulation": "Mostrar circulación en los lados",
-        "limit": "En el centro:"
+        "limit": "En el centro:",
+        "corner": "Esquina de la sonda"
       },
       "heading": "Divergencia y rotacional"
     },
     "green": {
       "screenSummary": {
         "playArea": "Una región en mosaico en un campo vectorial: la circulación de cada celda, luego la cancelación de los lados compartidos, luego el borde exterior.",
-        "controlArea": "Elige el campo y la región, fija el número de celdas y recorre las etapas.",
+        "controlArea": "Elige el campo y la región, fija el número de celdas, recorre las etapas y haz clic en una celda para ver su propia circulación.",
         "interactionHint": "Compara la circulación en el borde con la integral del rotacional. ¿Por qué no cuentan los lados interiores?"
       },
       "controls": {
@@ -80,7 +87,10 @@
         "field": "Campo vectorial",
         "back": "Atrás",
         "next": "Siguiente",
-        "cellSum": "Suma de las circulaciones de las celdas"
+        "cellSum": "Suma de las circulaciones de las celdas",
+        "cellPicker": "Selector de celdas",
+        "selected": "Celda elegida",
+        "curlEstimate": "(∇ × F)<sub>z</sub> en su centro × ΔA"
       },
       "heading": "El teorema de Green por cancelación"
     },

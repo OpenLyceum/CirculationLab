@@ -1,4 +1,4 @@
-import { Range } from "scenerystack/dot";
+import { Range, toFixedNumber } from "scenerystack/dot";
 import { Node } from "scenerystack/scenery";
 import type { ScreenViewOptions } from "scenerystack/sim";
 import { canvasText, drawField, fieldChoices, midpoint } from "../../common/FieldPlot.js";
@@ -17,6 +17,7 @@ import {
   slider,
 } from "../../common/LabView.js";
 import { curl, divergence, fieldLabel, fields, probeTotals, squareEdges } from "../../common/model/VectorMath.js";
+import { addPointGrip } from "../../common/PointGrip.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { DivergenceVsCurlModel } from "../model/DivergenceVsCurlModel.js";
 
@@ -89,6 +90,18 @@ export class DivergenceVsCurlScreenView extends LabView {
       plotLabel(context, canvasText(formula.value), [16, 25], colors.ink);
     });
     addPointDrag(plot, plane, xProperty, yProperty, s.dragTargetStringProperty);
+    // The upper-right corner resizes the square about its centre. Its offsets are summed, so every
+    // arrow key grows or shrinks the square by one step.
+    addPointGrip(plot, plane, {
+      name: s.cornerStringProperty,
+      position: () => [xProperty.value + sizeProperty.value / 2, yProperty.value + sizeProperty.value / 2],
+      moveTo: ([px, py]) => {
+        const reach = Math.max(0, px - xProperty.value) + Math.max(0, py - yProperty.value);
+        sizeProperty.value = sizeProperty.range.constrainValue(toFixedNumber(reach, 2));
+      },
+      dependencies: [xProperty, yProperty, sizeProperty],
+      cursor: "nesw-resize",
+    });
     const listParent = new Node();
     super(
       {

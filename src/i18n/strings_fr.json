@@ -11,7 +11,7 @@
     "work": {
       "screenSummary": {
         "playArea": "Deux chemins de A à B dans un champ de vecteurs : le segment droit et un chemin choisi, tracés jusqu’à l’avancement t.",
-        "controlArea": "Choisissez le champ et le second chemin, faites glisser A ou B, et avancez le long des chemins.",
+        "controlArea": "Choisis le champ et le deuxième chemin, ou dessine le tien, fais glisser A ou B, et avance le long des chemins.",
         "interactionHint": "Trouvez un champ où les deux chemins donnent des travaux différents. Que dit l’intégrale sur la boucle ?"
       },
       "controls": {
@@ -26,14 +26,18 @@
         "detour": "Monter, traverser, descendre",
         "loop": "Aller par 1, retour par 2",
         "conservative": "∇ × F = 0 partout : le travail ne dépend que de A et B.",
-        "notConservative": "∇ × F ≠ 0 ici : le travail peut dépendre du chemin."
+        "notConservative": "∇ × F ≠ 0 ici : le travail peut dépendre du chemin.",
+        "freehand": "Ton propre chemin (dessine-le)",
+        "pen": "Crayon de dessin",
+        "drawHint": "Fais glisser sur le graphique pour dessiner le chemin 2. Il part de A, suit ton tracé et rejoint B. Tu peux aussi utiliser les flèches sur le crayon.",
+        "clearDrawing": "Effacer le dessin"
       },
       "heading": "Même destination, travail différent"
     },
     "gate": {
       "screenSummary": {
         "playArea": "Une porte mobile dans un champ de vecteurs, avec sa normale n et des flèches montrant F · n le long de la porte.",
-        "controlArea": "Choisissez le champ, déplacez et tournez la porte, changez sa longueur ou inversez sa normale.",
+        "controlArea": "Choisissez le champ, faites glisser la porte pour la déplacer, faites glisser une extrémité pour la tourner ou la redimensionner, ou inversez sa normale.",
         "interactionHint": "Où le champ traverse-t-il le plus la porte ? Tournez-la jusqu’à un flux nul."
       },
       "controls": {
@@ -43,14 +47,16 @@
         "y": "Ordonnée du centre",
         "angle": "Angle du segment",
         "flipped": "Inverser la normale",
-        "length": "Longueur de la porte"
+        "length": "Longueur de la porte",
+        "endA": "Extrémité 1 du segment",
+        "endB": "Extrémité 2 du segment"
       },
       "heading": "Flux à travers un segment"
     },
     "probe": {
       "screenSummary": {
         "playArea": "Une sonde carrée dans un champ de vecteurs, avec la contribution de chaque côté à l’échelle.",
-        "controlArea": "Choisissez le champ, déplacez la sonde, réduisez-la et passez du flux à la circulation.",
+        "controlArea": "Choisissez le champ, faites glisser la sonde pour la déplacer, faites glisser son coin pour la réduire et passez du flux à la circulation.",
         "interactionHint": "Réduisez le carré dans un champ dont la divergence varie. Vers quels nombres tendent les rapports ?"
       },
       "controls": {
@@ -60,14 +66,15 @@
         "y": "Ordonnée de la sonde",
         "size": "Côté du carré",
         "circulation": "Afficher la circulation sur les côtés",
-        "limit": "Au centre :"
+        "limit": "Au centre :",
+        "corner": "Coin de la sonde"
       },
       "heading": "Divergence et rotationnel"
     },
     "green": {
       "screenSummary": {
         "playArea": "Une région pavée dans un champ de vecteurs : la circulation de chaque cellule, puis l’annulation des côtés partagés, puis le bord extérieur.",
-        "controlArea": "Choisissez le champ et la région, réglez le nombre de cellules et parcourez les étapes.",
+        "controlArea": "Choisissez le champ et la région, réglez le nombre de cellules, parcourez les étapes et cliquez sur une cellule pour voir sa propre circulation.",
         "interactionHint": "Comparez la circulation sur le bord et l’intégrale du rotationnel. Pourquoi les côtés intérieurs ne comptent-ils pas ?"
       },
       "controls": {
@@ -80,7 +87,10 @@
         "field": "Champ de vecteurs",
         "back": "Retour",
         "next": "Suivant",
-        "cellSum": "Somme des circulations des cellules"
+        "cellSum": "Somme des circulations des cellules",
+        "cellPicker": "Sélecteur de cellules",
+        "selected": "Cellule choisie",
+        "curlEstimate": "(∇ × F)<sub>z</sub> en son centre × ΔA"
       },
       "heading": "Le théorème de Green par annulation"
     },
