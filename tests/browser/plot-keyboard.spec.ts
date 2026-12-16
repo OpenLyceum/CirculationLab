@@ -81,3 +81,35 @@ test("a gate end grip cannot stretch the gate off the plane", async ({ page }) =
   }
   await expect(page.getByRole("slider", { name: "Gate length", exact: true })).toHaveAttribute("aria-valuenow", "2");
 });
+
+test("path 2 can be drawn with the pen keys or by dragging, and clears", async ({ page }) => {
+  await page.goto("/?ea&screens=1");
+  await page.getByRole("button", { name: /^Second path/ }).press("Enter");
+  await page.getByRole("option", { name: /Your own path/ }).press("Enter");
+  const pen = page.getByRole("application", { name: "Drawing pen", exact: true });
+  await expect(pen).toBeAttached();
+  // The pen starts at A = (−1, 0); four steps up draw a detour that the gradient field ignores.
+  for (let i = 0; i < 4; i++) {
+    await pen.press("ArrowUp");
+  }
+  await pen.press("ArrowRight");
+  await pen.press("Shift+ArrowRight");
+  const summary = page.getByText(/Your own path \(draw it\) \(6\)/);
+  await expect(summary).toBeAttached();
+  await expect(page.getByText(/W1 − W2 = 0\b/).first()).toBeAttached();
+
+  // A pointer stroke replaces the keyboard one.
+  const box = await page.locator("canvas").first().boundingBox();
+  if (box) {
+    await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.3);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) {
+      await page.mouse.move(box.x + box.width * (0.35 + i * 0.03), box.y + box.height * (0.3 + i * 0.02));
+    }
+    await page.mouse.up();
+  }
+  await expect(page.getByText(/Your own path \(draw it\) \((?:[6-9]|1\d)\)/)).toBeAttached();
+
+  await page.getByRole("button", { name: "Clear drawing", exact: true }).press("Enter");
+  await expect(page.getByText(/Your own path \(draw it\) \(0\)/)).toBeAttached();
+});

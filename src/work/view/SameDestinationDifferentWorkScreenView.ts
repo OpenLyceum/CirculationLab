@@ -123,7 +123,12 @@ export class SameDestinationDifferentWorkScreenView extends LabView {
     const pen = addPointGrip(plot, plane, {
       name: s.penStringProperty,
       position: () => model.penPosition,
-      moveTo: ([x, y]) => model.draw([planeX.constrainValue(x), planeY.constrainValue(y)]),
+      // Every pen move counts, so Shift+arrow's small steps draw too.
+      moveTo: ([x, y]) => {
+        const next: Point = [planeX.constrainValue(x), planeY.constrainValue(y)];
+        const [px, py] = model.penPosition;
+        model.draw(next, next[0] !== px || next[1] !== py);
+      },
       dependencies: [model.strokeProperty, startXProperty, startYProperty],
       cursor: "crosshair",
     });

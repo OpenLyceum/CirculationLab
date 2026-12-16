@@ -29,7 +29,7 @@
         "notConservative": "∇ × F ≠ 0 aquí, así que el trabajo puede depender del camino.",
         "freehand": "Tu propio camino (dibújalo)",
         "pen": "Lápiz de dibujo",
-        "drawHint": "Arrastra sobre el gráfico para dibujar el camino 2. Sale de A, sigue tu trazo y se une a B. También puedes usar las flechas en el lápiz.",
+        "drawHint": "Arrastra sobre el gráfico para dibujar el camino 2.",
         "clearDrawing": "Borrar dibujo"
       },
       "heading": "Mismo destino, distinto trabajo"

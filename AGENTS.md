@@ -6,7 +6,7 @@ Sim-specific context for AI assistants. General SceneryStack guidance: [OpenLyce
 
 Circulation Lab (`circulation-lab`) teaches line integrals, flux and circulation, and the theorems of Green and Stokes. Every plane screen chooses its field from a combo box. The fields are uniform, source, rotation, half rotation, shear and gradient (constant divergence and curl), plus (x³, y), (xy, x − y), (sin y, cos x) and a swirl whose spin reverses at r = √2. In those last four, divergence or curl varies from place to place.
 
-- **Work:** the straight path from A to B and a chosen second path (half circle to the left or right, or up-across-down). Move A or B by dragging or with the arrow keys. Readouts give W₁(t) and W₂(t), the loop integral (out along 1, back along 2) and whether the field is curl-free.
+- **Work:** the straight path from A to B and a chosen second path (half circle to the left or right, up-across-down, or one the student draws). Move A or B by dragging or with the arrow keys. A drawn path runs A → stroke → B as a polyline (`polylinePath`): dragging on the plot starts a new stroke, and the drawing pen grip (arrow keys, or drag) extends it from its last point. Points closer than `STROKE_MIN_STEP` are skipped and a stroke keeps at most `STROKE_MAX_POINTS`. Clear drawing empties it. Readouts give W₁(t) and W₂(t), the loop integral (out along 1, back along 2) and whether the field is curl-free.
 - **Gate:** a movable gate with adjustable length. Arrows along it show F · n. Drag anywhere to move its centre; drag either end grip (or use the arrow keys on it) to turn and resize it about the centre.
 - **Div & Curl:** the square probe's net flux and circulation, each divided by area, beside the exact divergence and curl at the centre. Shrink the probe to watch the ratios converge, with the size slider or the upper-right corner grip (each arrow key changes the side by one step). Edge arrows are scaled by each edge's contribution.
 - **Green:** a tiled region in the field. Cell circulations are written on the cells, shared edges cancel stage by stage (Back/Next), and readouts compare the boundary circulation with the curl integral (Gauss–Legendre on each cell). Click a cell, or use the arrow keys on the cell picker (Escape clears), to pick it out: its neighbours' shared edges are drawn running the other way, and readouts give its own circulation beside (∇ × F)z at its centre × ΔA. Changing the tiling clears the choice.
@@ -16,12 +16,13 @@ Circulation Lab (`circulation-lab`) teaches line integrals, flux and circulation
 
 | File | Purpose |
 |---|---|
-| `src/common/PointGrip.ts` | `addPointGrip`: visible, keyboard-capable grip on a plot (Work endpoints, gate ends, probe corner). Local to this sim, so `LabView.ts` stays identical to ContourExplorer's |
-| `src/common/model/VectorMath.ts` | Field library (F, divergence, curl, conservative flag), `lineIntegral` (Simpson per smooth piece), the paths, the gate, `probeTotals`, `tiledRegion`, `boundaryCirculation`, `curlIntegral`, cap shapes, `stokesTotals` |
+| `src/common/PointGrip.ts` | `addPointGrip`: visible, keyboard-capable grip on a plot (Work endpoints and drawing pen, gate ends, probe corner); returns the grip so a view can hide it. Local to this sim, so `LabView.ts` stays identical to ContourExplorer's |
+| `src/common/model/VectorMath.ts` | Field library (F, divergence, curl, conservative flag), `lineIntegral` (Simpson per smooth piece; a path may set its own panel count), the paths, `polylinePath` for drawn paths, the gate, `probeTotals`, `tiledRegion`, `boundaryCirculation`, `curlIntegral`, cap shapes, `stokesTotals` |
 | `src/common/FieldPlot.ts` | Field arrows scaled to the strongest vector in view, field combo-box entries, canvas text with superscripts |
 | `src/common/LabView.ts` | Shared with Contour Explorer (kept identical apart from the prefix): layout, sliders, checkbox, `button`, `comboBox`, `PlotCanvas`, `Plane`, canvas helpers |
 | `src/common/Projection.ts` | Orthographic projection, shared with Contour Explorer and Double Integral Builder |
-| `tests/vector-math.test.ts` | Divergence and curl against F, path independence exactly for the curl-free fields, probe convergence, Green for nonlinear fields, Stokes for every cap |
+| `tests/work-drawing.test.ts` | Drawing path 2: spacing, A → stroke → B, path independence for the gradient field, clear and reset |
+| `tests/vector-math.test.ts` | Divergence and curl against F, path independence exactly for the curl-free fields (presets and a drawn zigzag), probe convergence, Green for nonlinear fields, Stokes for every cap |
 
 ## Compliance carve-outs
 

@@ -6,7 +6,7 @@ Explore work, flux, circulation, and the integral theorems of vector calculus.
 
 ## Features
 
-- **Same Destination, Different Work.** Compare signed work along two paths and reverse either path.
+- **Same Destination, Different Work.** Compare signed work along a straight path and a preset or hand-drawn second path.
 - **Flux Through a Gate.** Drag a segment and its ends to move, turn and resize it, and flip its normal to compare signed flux.
 - **Divergence vs. Curl.** Drag and shrink a square probe to compare its sides and totals with the divergence and curl.
 - **Green’s Theorem by Cancellation.** Cancel shared edges in a tiled region, pick out single cells, and inspect the boundary.

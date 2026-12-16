@@ -29,7 +29,7 @@
         "notConservative": "∇ × F ≠ 0 ici : le travail peut dépendre du chemin.",
         "freehand": "Ton propre chemin (dessine-le)",
         "pen": "Crayon de dessin",
-        "drawHint": "Fais glisser sur le graphique pour dessiner le chemin 2. Il part de A, suit ton tracé et rejoint B. Tu peux aussi utiliser les flèches sur le crayon.",
+        "drawHint": "Fais glisser sur le graphique pour dessiner le chemin 2.",
         "clearDrawing": "Effacer le dessin"
       },
       "heading": "Même destination, travail différent"

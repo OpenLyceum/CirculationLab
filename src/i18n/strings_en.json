@@ -29,7 +29,7 @@
         "notConservative": "∇ × F ≠ 0 here, so the work can depend on the path.",
         "freehand": "Your own path (draw it)",
         "pen": "Drawing pen",
-        "drawHint": "Drag on the plot to draw path 2. It leaves A, follows your stroke, and is joined to B. Or use the arrow keys on the drawing pen.",
+        "drawHint": "Drag on the plot to draw path 2.",
         "clearDrawing": "Clear drawing"
       },
       "heading": "Same Destination, Different Work"
