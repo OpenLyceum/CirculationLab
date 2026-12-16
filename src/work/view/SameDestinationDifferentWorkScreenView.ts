@@ -1,7 +1,9 @@
 import type { TReadOnlyProperty } from "scenerystack/axon";
 import { Range, type Vector2 } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { DragListener, Node, Rectangle } from "scenerystack/scenery";
 import type { ScreenViewOptions } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import { PLOT_HEIGHT, PLOT_WIDTH } from "../../CirculationLabConstants.js";
 import { canvasText, drawField, fieldChoices } from "../../common/FieldPlot.js";
 import {
@@ -33,7 +35,12 @@ const PATH_SAMPLES = 240;
 export class SameDestinationDifferentWorkScreenView extends LabView {
   public constructor(model: SameDestinationDifferentWorkModel, options?: ScreenViewOptions) {
     const manager = StringManager.getInstance();
-    const { controls: s, headingStringProperty, screenSummary } = manager.getSameDestinationDifferentWorkA11yStrings();
+    const {
+      controls: s,
+      responses: r,
+      headingStringProperty,
+      screenSummary,
+    } = manager.getSameDestinationDifferentWorkA11yStrings();
     const {
       fieldProperty,
       pathProperty,
@@ -132,7 +139,10 @@ export class SameDestinationDifferentWorkScreenView extends LabView {
       dependencies: [model.strokeProperty, startXProperty, startYProperty],
       cursor: "crosshair",
     });
-    const clear = button(s.clearDrawingStringProperty, () => model.clearDrawing());
+    const clear = button(s.clearDrawingStringProperty, () => {
+      model.clearDrawing();
+      clear.addAccessibleContextResponse(r.drawingClearedStringProperty);
+    });
     const hint = computed([pathProperty, s.drawHintStringProperty], () =>
       drawing() ? s.drawHintStringProperty.value : "",
     );
@@ -179,5 +189,30 @@ export class SameDestinationDifferentWorkScreenView extends LabView {
       },
       options,
     );
+
+    const fieldUtterance = new Utterance();
+    const fieldListener = () => {
+      fieldUtterance.alert = StringUtils.fillIn(r.fieldChangedStringProperty.value, {
+        field: canvasText(formula.value),
+        verdict: verdict.value,
+      });
+      this.addAccessibleContextResponse(fieldUtterance);
+    };
+    const pathUtterance = new Utterance();
+    const pathListener = (path: WorkPath) => {
+      pathUtterance.alert = StringUtils.fillIn(r.pathChangedStringProperty.value, {
+        path: s[`${path}StringProperty`].value,
+        loop: plain(loop.value),
+      });
+      this.addAccessibleContextResponse(pathUtterance);
+    };
+    fieldProperty.lazyLink(fieldListener);
+    pathProperty.lazyLink(pathListener);
+    this.addDisposable({
+      dispose: () => {
+        fieldProperty.unlink(fieldListener);
+        pathProperty.unlink(pathListener);
+      },
+    });
   }
 }

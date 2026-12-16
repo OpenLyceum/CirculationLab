@@ -32,6 +32,11 @@
         "drawHint": "Arrastra sobre el gráfico para dibujar el camino 2.",
         "clearDrawing": "Borrar dibujo"
       },
+      "responses": {
+        "fieldChanged": "Campo ajustado a {{field}}. {{verdict}}",
+        "pathChanged": "Segundo camino ajustado a {{path}}. {{loop}}",
+        "drawingCleared": "Camino dibujado borrado."
+      },
       "heading": "Mismo destino, distinto trabajo"
     },
     "gate": {
@@ -51,6 +56,11 @@
         "endA": "Extremo 1 del segmento",
         "endB": "Extremo 2 del segmento"
       },
+      "responses": {
+        "normalReversed": "Normal de la puerta invertida. {{flux}}",
+        "normalRestored": "Normal de la puerta restablecida. {{flux}}",
+        "fieldChanged": "Campo ajustado a {{field}}. {{flux}}"
+      },
       "heading": "Flujo a través de un segmento"
     },
     "probe": {
@@ -68,6 +78,10 @@
         "circulation": "Mostrar circulación en los lados",
         "limit": "En el centro:",
         "corner": "Esquina de la sonda"
+      },
+      "responses": {
+        "showingCirculation": "Los lados muestran la circulación. {{totals}}",
+        "showingFlux": "Los lados muestran el flujo. {{totals}}"
       },
       "heading": "Divergencia y rotacional"
     },
@@ -92,6 +106,10 @@
         "selected": "Celda elegida",
         "curlEstimate": "(∇ × F)<sub>z</sub> en su centro × ΔA"
       },
+      "responses": {
+        "stageChanged": "Etapa: {{stage}}. {{circulation}}",
+        "cellCleared": "Selección de celda borrada."
+      },
       "heading": "El teorema de Green por cancelación"
     },
     "stokes": {
@@ -110,6 +128,11 @@
         "paraboloid": "Casquete paraboloide",
         "dome": "Cúpula",
         "cone": "Cono"
+      },
+      "responses": {
+        "surfaceChanged": "Superficie ajustada a {{shape}}. {{capFlux}}",
+        "orientationReversed": "Orientación invertida. {{circulation}}",
+        "orientationRestored": "Orientación restablecida. {{circulation}}"
       },
       "heading": "Un borde, dos superficies"
     }

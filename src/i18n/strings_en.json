@@ -32,6 +32,11 @@
         "drawHint": "Drag on the plot to draw path 2.",
         "clearDrawing": "Clear drawing"
       },
+      "responses": {
+        "fieldChanged": "Field set to {{field}}. {{verdict}}",
+        "pathChanged": "Second path set to {{path}}. {{loop}}",
+        "drawingCleared": "Drawn path cleared."
+      },
       "heading": "Same Destination, Different Work"
     },
     "gate": {
@@ -51,6 +56,11 @@
         "endA": "Gate end 1",
         "endB": "Gate end 2"
       },
+      "responses": {
+        "normalReversed": "Gate normal reversed. {{flux}}",
+        "normalRestored": "Gate normal restored. {{flux}}",
+        "fieldChanged": "Field set to {{field}}. {{flux}}"
+      },
       "heading": "Flux Through a Gate"
     },
     "probe": {
@@ -68,6 +78,10 @@
         "circulation": "Show circulation on edges",
         "limit": "At the centre:",
         "corner": "Probe corner"
+      },
+      "responses": {
+        "showingCirculation": "Edges show circulation. {{totals}}",
+        "showingFlux": "Edges show flux. {{totals}}"
       },
       "heading": "Divergence vs. Curl"
     },
@@ -92,6 +106,10 @@
         "selected": "Selected cell",
         "curlEstimate": "(∇ × F)<sub>z</sub> at its centre × ΔA"
       },
+      "responses": {
+        "stageChanged": "Stage: {{stage}}. {{circulation}}",
+        "cellCleared": "Cell selection cleared."
+      },
       "heading": "Green’s Theorem by Cancellation"
     },
     "stokes": {
@@ -110,6 +128,11 @@
         "paraboloid": "Paraboloid cap",
         "dome": "Dome",
         "cone": "Cone"
+      },
+      "responses": {
+        "surfaceChanged": "Surface set to {{shape}}. {{capFlux}}",
+        "orientationReversed": "Orientation reversed. {{circulation}}",
+        "orientationRestored": "Orientation restored. {{circulation}}"
       },
       "heading": "One Rim, Two Surfaces"
     }

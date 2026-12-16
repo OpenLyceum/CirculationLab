@@ -1,6 +1,8 @@
 import { Range, toFixedNumber } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Node } from "scenerystack/scenery";
 import type { ScreenViewOptions } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import { canvasText, drawField, fieldChoices, midpoint } from "../../common/FieldPlot.js";
 import {
   addPointDrag,
@@ -24,7 +26,12 @@ import type { DivergenceVsCurlModel } from "../model/DivergenceVsCurlModel.js";
 export class DivergenceVsCurlScreenView extends LabView {
   public constructor(model: DivergenceVsCurlModel, options?: ScreenViewOptions) {
     const manager = StringManager.getInstance();
-    const { controls: s, headingStringProperty, screenSummary } = manager.getDivergenceVsCurlA11yStrings();
+    const {
+      controls: s,
+      responses: r,
+      headingStringProperty,
+      screenSummary,
+    } = manager.getDivergenceVsCurlA11yStrings();
     const { fieldProperty, xProperty, yProperty, sizeProperty, circulationProperty, properties } = model;
     const formula = computed([fieldProperty], () => `F = ${fieldLabel(fieldProperty.value)}`);
     const edges = () => squareEdges([xProperty.value, yProperty.value], sizeProperty.value);
@@ -122,5 +129,16 @@ export class DivergenceVsCurlScreenView extends LabView {
       },
       options,
     );
+
+    const modeUtterance = new Utterance();
+    const modeListener = (showCirculation: boolean) => {
+      modeUtterance.alert = StringUtils.fillIn(
+        showCirculation ? r.showingCirculationStringProperty.value : r.showingFluxStringProperty.value,
+        { totals: totalsText.value },
+      );
+      this.addAccessibleContextResponse(modeUtterance);
+    };
+    circulationProperty.lazyLink(modeListener);
+    this.addDisposable({ dispose: () => circulationProperty.unlink(modeListener) });
   }
 }

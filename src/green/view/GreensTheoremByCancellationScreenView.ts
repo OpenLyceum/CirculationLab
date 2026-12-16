@@ -1,6 +1,8 @@
 import { Range } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { DragListener, HBox, KeyboardListener, Node, Rectangle } from "scenerystack/scenery";
 import type { ScreenViewOptions } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import { PLOT_HEIGHT, PLOT_WIDTH } from "../../CirculationLabConstants.js";
 import { canvasText, drawField, fieldChoices, midpoint } from "../../common/FieldPlot.js";
 import {
@@ -128,7 +130,12 @@ function drawCancellingPairs(pen: Pen, shared: readonly Edge[]): void {
 export class GreensTheoremByCancellationScreenView extends LabView {
   public constructor(model: GreensTheoremByCancellationModel, options?: ScreenViewOptions) {
     const manager = StringManager.getInstance();
-    const { controls: s, headingStringProperty, screenSummary } = manager.getGreensTheoremByCancellationA11yStrings();
+    const {
+      controls: s,
+      responses: r,
+      headingStringProperty,
+      screenSummary,
+    } = manager.getGreensTheoremByCancellationA11yStrings();
     const {
       fieldProperty,
       divisionsProperty,
@@ -293,5 +300,27 @@ export class GreensTheoremByCancellationScreenView extends LabView {
       },
       options,
     );
+
+    const stageUtterance = new Utterance();
+    const stageListener = () => {
+      stageUtterance.alert = StringUtils.fillIn(r.stageChangedStringProperty.value, {
+        stage: stage.value,
+        circulation: circulation.value,
+      });
+      this.addAccessibleContextResponse(stageUtterance);
+    };
+    const cellUtterance = new Utterance();
+    const cellListener = (index: number) => {
+      cellUtterance.alert = index >= 0 ? selected.value : r.cellClearedStringProperty.value;
+      picker.addAccessibleContextResponse(cellUtterance);
+    };
+    stageProperty.lazyLink(stageListener);
+    selectedCellProperty.lazyLink(cellListener);
+    this.addDisposable({
+      dispose: () => {
+        stageProperty.unlink(stageListener);
+        selectedCellProperty.unlink(cellListener);
+      },
+    });
   }
 }

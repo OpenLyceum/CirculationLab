@@ -1,5 +1,7 @@
+import { StringUtils } from "scenerystack/phetcommon";
 import { DragListener, Node, Rectangle } from "scenerystack/scenery";
 import type { ScreenViewOptions } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import { PLOT_HEIGHT, PLOT_WIDTH } from "../../CirculationLabConstants.js";
 import {
   arrow,
@@ -29,7 +31,12 @@ const SHAPE_LABELS = { paraboloid: "z = h(1 − x² − y²)", dome: "z = h√(1
 export class OneRimTwoSurfacesScreenView extends LabView {
   public constructor(model: OneRimTwoSurfacesModel, options?: ScreenViewOptions) {
     const manager = StringManager.getInstance();
-    const { controls: s, headingStringProperty, screenSummary } = manager.getOneRimTwoSurfacesA11yStrings();
+    const {
+      controls: s,
+      responses: r,
+      headingStringProperty,
+      screenSummary,
+    } = manager.getOneRimTwoSurfacesA11yStrings();
     const { shapeProperty, heightProperty, rotationProperty, flippedProperty, properties } = model;
     const totals = () => stokesTotals(heightProperty.value, flippedProperty.value, shapeProperty.value);
     const circulation = computed(
@@ -148,5 +155,30 @@ export class OneRimTwoSurfacesScreenView extends LabView {
       },
       options,
     );
+
+    const shapeUtterance = new Utterance();
+    const shapeListener = () => {
+      shapeUtterance.alert = StringUtils.fillIn(r.surfaceChangedStringProperty.value, {
+        shape: s[`${shapeProperty.value}StringProperty`].value,
+        capFlux: capFlux.value,
+      });
+      this.addAccessibleContextResponse(shapeUtterance);
+    };
+    const flipUtterance = new Utterance();
+    const flipListener = (flipped: boolean) => {
+      flipUtterance.alert = StringUtils.fillIn(
+        flipped ? r.orientationReversedStringProperty.value : r.orientationRestoredStringProperty.value,
+        { circulation: circulation.value },
+      );
+      this.addAccessibleContextResponse(flipUtterance);
+    };
+    shapeProperty.lazyLink(shapeListener);
+    flippedProperty.lazyLink(flipListener);
+    this.addDisposable({
+      dispose: () => {
+        shapeProperty.unlink(shapeListener);
+        flippedProperty.unlink(flipListener);
+      },
+    });
   }
 }

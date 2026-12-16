@@ -32,6 +32,11 @@
         "drawHint": "Fais glisser sur le graphique pour dessiner le chemin 2.",
         "clearDrawing": "Effacer le dessin"
       },
+      "responses": {
+        "fieldChanged": "Champ réglé sur {{field}}. {{verdict}}",
+        "pathChanged": "Second chemin réglé sur {{path}}. {{loop}}",
+        "drawingCleared": "Chemin dessiné effacé."
+      },
       "heading": "Même destination, travail différent"
     },
     "gate": {
@@ -51,6 +56,11 @@
         "endA": "Extrémité 1 du segment",
         "endB": "Extrémité 2 du segment"
       },
+      "responses": {
+        "normalReversed": "Normale de la porte inversée. {{flux}}",
+        "normalRestored": "Normale de la porte rétablie. {{flux}}",
+        "fieldChanged": "Champ réglé sur {{field}}. {{flux}}"
+      },
       "heading": "Flux à travers un segment"
     },
     "probe": {
@@ -68,6 +78,10 @@
         "circulation": "Afficher la circulation sur les côtés",
         "limit": "Au centre :",
         "corner": "Coin de la sonde"
+      },
+      "responses": {
+        "showingCirculation": "Les côtés montrent la circulation. {{totals}}",
+        "showingFlux": "Les côtés montrent le flux. {{totals}}"
       },
       "heading": "Divergence et rotationnel"
     },
@@ -92,6 +106,10 @@
         "selected": "Cellule choisie",
         "curlEstimate": "(∇ × F)<sub>z</sub> en son centre × ΔA"
       },
+      "responses": {
+        "stageChanged": "Étape : {{stage}}. {{circulation}}",
+        "cellCleared": "Sélection de cellule effacée."
+      },
       "heading": "Le théorème de Green par annulation"
     },
     "stokes": {
@@ -110,6 +128,11 @@
         "paraboloid": "Calotte paraboloïde",
         "dome": "Dôme",
         "cone": "Cône"
+      },
+      "responses": {
+        "surfaceChanged": "Surface réglée sur {{shape}}. {{capFlux}}",
+        "orientationReversed": "Orientation inversée. {{circulation}}",
+        "orientationRestored": "Orientation rétablie. {{circulation}}"
       },
       "heading": "Un bord, deux surfaces"
     }

@@ -1,7 +1,9 @@
 import { Range, toFixedNumber } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Node } from "scenerystack/scenery";
 import type { ScreenViewOptions } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import { PLOT_HEIGHT, PLOT_WIDTH } from "../../CirculationLabConstants.js";
 import { canvasText, drawField, fieldChoices, strongest } from "../../common/FieldPlot.js";
 import {
@@ -32,7 +34,12 @@ const PLANE_HALF = 2.5;
 export class FluxThroughAGateScreenView extends LabView {
   public constructor(model: FluxThroughAGateModel, options?: ScreenViewOptions) {
     const manager = StringManager.getInstance();
-    const { controls: s, headingStringProperty, screenSummary } = manager.getFluxThroughAGateA11yStrings();
+    const {
+      controls: s,
+      responses: r,
+      headingStringProperty,
+      screenSummary,
+    } = manager.getFluxThroughAGateA11yStrings();
     const { fieldProperty, lengthProperty, xProperty, yProperty, angleProperty, flippedProperty, properties } = model;
     const center = (): Point => [xProperty.value, yProperty.value];
     const gate = () => gateGeometry(center(), angleProperty.value, flippedProperty.value, lengthProperty.value);
@@ -139,5 +146,30 @@ export class FluxThroughAGateScreenView extends LabView {
       },
       options,
     );
+
+    const flipUtterance = new Utterance();
+    const flipListener = (flipped: boolean) => {
+      flipUtterance.alert = StringUtils.fillIn(
+        flipped ? r.normalReversedStringProperty.value : r.normalRestoredStringProperty.value,
+        { flux: flux.value },
+      );
+      this.addAccessibleContextResponse(flipUtterance);
+    };
+    const fieldUtterance = new Utterance();
+    const fieldListener = () => {
+      fieldUtterance.alert = StringUtils.fillIn(r.fieldChangedStringProperty.value, {
+        field: canvasText(formula.value),
+        flux: flux.value,
+      });
+      this.addAccessibleContextResponse(fieldUtterance);
+    };
+    flippedProperty.lazyLink(flipListener);
+    fieldProperty.lazyLink(fieldListener);
+    this.addDisposable({
+      dispose: () => {
+        flippedProperty.unlink(flipListener);
+        fieldProperty.unlink(fieldListener);
+      },
+    });
   }
 }
