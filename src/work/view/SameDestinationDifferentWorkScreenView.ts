@@ -101,8 +101,8 @@ export class SameDestinationDifferentWorkScreenView extends LabView {
       plotLabel(context, "B", [b[0] + 8, b[1] + 18], colors.ink);
       plotLabel(context, canvasText(formula.value), [16, 25], colors.ink);
     });
-    // Freehand: drag anywhere to draw a new stroke. Pointer only; the pen grip below is the
-    // keyboard way to draw, and both add to the same stroke.
+    // Freehand: drag anywhere to draw a new stroke. This canvas DragListener is pointer-only;
+    // the pen grip below is the keyboard way to draw, and both add to the same stroke.
     const toModel = (point: Vector2): Point => {
       const local = plot.globalToLocalPoint(point);
       const [x, y] = plane.unproject([local.x, local.y]);

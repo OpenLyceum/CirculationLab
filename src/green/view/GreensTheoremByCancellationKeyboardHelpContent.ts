@@ -1,5 +1,6 @@
 import {
   BasicActionsKeyboardHelpSection,
+  ComboBoxKeyboardHelpSection,
   MoveDraggableItemsKeyboardHelpSection,
   SliderControlsKeyboardHelpSection,
   TwoColumnKeyboardHelpContent,
@@ -9,7 +10,7 @@ export class GreensTheoremByCancellationKeyboardHelpContent extends TwoColumnKey
   public constructor() {
     // The cell picker steps between cells with the arrow keys.
     super(
-      [new BasicActionsKeyboardHelpSection()],
+      [new BasicActionsKeyboardHelpSection(), new ComboBoxKeyboardHelpSection()],
       [new MoveDraggableItemsKeyboardHelpSection(), new SliderControlsKeyboardHelpSection()],
     );
   }
