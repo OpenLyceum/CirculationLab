@@ -1,5 +1,6 @@
 import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { roundSymmetric, toFixedNumber, Vector2 } from "scenerystack/dot";
+import { Shape } from "scenerystack/kite";
 import { Circle, DragListener, KeyboardDragListener } from "scenerystack/scenery";
 import CirculationLabColors from "../CirculationLabColors.js";
 import type { Plane, PlotCanvas } from "./LabView.js";
@@ -37,6 +38,7 @@ export function addPointGrip(plot: PlotCanvas, plane: Plane, options: PointGripO
     tagName: "div",
     ariaRole: "application",
     focusable: true,
+    focusHighlight: Shape.circle(0, 0, 14),
     accessibleName: options.name,
     accessibleNameBehavior: (_node, behavior, label) => ({ ...behavior, ariaLabel: label }),
   });
