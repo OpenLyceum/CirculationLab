@@ -77,7 +77,16 @@
         "size": "Lado del cuadrado",
         "circulation": "Mostrar circulación en los lados",
         "limit": "En el centro:",
-        "corner": "Esquina de la sonda"
+        "corner": "Esquina de la sonda",
+        "predictDivergence": "Antes de medir: en el centro del cuadrado, ¿∇ · F es positivo, cero o negativo?",
+        "predictCurl": "Antes de medir: en el centro del cuadrado, ¿(∇ × F)<sub>z</sub> es positivo, cero o negativo?",
+        "positive": "Positivo",
+        "zero": "Cero",
+        "negative": "Negativo",
+        "predictRight": "Correcto.",
+        "predictWrong": "No exactamente.",
+        "predictAnswer": "Vale {{value}} en el centro.",
+        "gateMeasure": "Predice primero: el flujo, la circulación y sus límites aparecen cuando respondas."
       },
       "responses": {
         "showingCirculation": "Los lados muestran la circulación. {{totals}}",

@@ -77,7 +77,16 @@
         "size": "Côté du carré",
         "circulation": "Afficher la circulation sur les côtés",
         "limit": "Au centre :",
-        "corner": "Coin de la sonde"
+        "corner": "Coin de la sonde",
+        "predictDivergence": "Avant de mesurer : au centre du carré, ∇ · F est-il positif, nul ou négatif ?",
+        "predictCurl": "Avant de mesurer : au centre du carré, (∇ × F)<sub>z</sub> est-il positif, nul ou négatif ?",
+        "positive": "Positif",
+        "zero": "Nul",
+        "negative": "Négatif",
+        "predictRight": "Exact.",
+        "predictWrong": "Pas tout à fait.",
+        "predictAnswer": "Il vaut {{value}} au centre.",
+        "gateMeasure": "Prédisez d’abord : le flux, la circulation et leurs limites apparaissent après votre réponse."
       },
       "responses": {
         "showingCirculation": "Les côtés montrent la circulation. {{totals}}",

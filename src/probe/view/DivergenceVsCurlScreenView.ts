@@ -1,12 +1,15 @@
 import { Range, toFixedNumber } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
-import { Node } from "scenerystack/scenery";
+import { HBox, Node, RichText, VBox } from "scenerystack/scenery";
 import type { ScreenViewOptions } from "scenerystack/sim";
 import { Utterance } from "scenerystack/utterance-queue";
+import Colors from "../../CirculationLabColors.js";
 import { canvasText, drawField, fieldChoices, midpoint } from "../../common/FieldPlot.js";
+import { GatedNode } from "../../common/GatedNode.js";
 import {
   addPointDrag,
   arrow,
+  button,
   checkbox,
   comboBox,
   computed,
@@ -21,7 +24,7 @@ import {
 import { curl, divergence, fieldLabel, fields, probeTotals, squareEdges } from "../../common/model/VectorMath.js";
 import { addPointGrip } from "../../common/PointGrip.js";
 import { StringManager } from "../../i18n/StringManager.js";
-import type { DivergenceVsCurlModel } from "../model/DivergenceVsCurlModel.js";
+import { type DivergenceVsCurlModel, signs } from "../model/DivergenceVsCurlModel.js";
 
 export class DivergenceVsCurlScreenView extends LabView {
   public constructor(model: DivergenceVsCurlModel, options?: ScreenViewOptions) {
@@ -32,7 +35,9 @@ export class DivergenceVsCurlScreenView extends LabView {
       headingStringProperty,
       screenSummary,
     } = manager.getDivergenceVsCurlA11yStrings();
-    const { fieldProperty, xProperty, yProperty, sizeProperty, circulationProperty, properties } = model;
+    const { fieldProperty, xProperty, yProperty, sizeProperty, circulationProperty, prediction } = model;
+    const properties = [...model.properties, prediction.verdictProperty] as const;
+    const revealed = prediction.revealedProperty;
     const formula = computed([fieldProperty], () => `F = ${fieldLabel(fieldProperty.value)}`);
     const edges = () => squareEdges([xProperty.value, yProperty.value], sizeProperty.value);
     const totals = () => probeTotals(fieldProperty.value, edges());
@@ -56,10 +61,29 @@ export class DivergenceVsCurlScreenView extends LabView {
       const formulaSymbol = circulationProperty.value ? "F · dr" : "F · n ds";
       return `${formulaSymbol} ①–④: ${values.map((value) => format(value)).join(" / ")}`;
     });
+    const question = computed([circulationProperty], () =>
+      circulationProperty.value ? s.predictCurlStringProperty.value : s.predictDivergenceStringProperty.value,
+    );
+    const feedback = computed(properties, () => {
+      const verdict = prediction.verdictProperty.value;
+      const answer = prediction.answeredAs;
+      if (verdict === null || answer === null) {
+        return "";
+      }
+      const sentence = StringUtils.fillIn(s.predictAnswerStringProperty.value, {
+        value: s[`${answer}StringProperty`].value.toLowerCase(),
+      });
+      return `${verdict === "right" ? s.predictRightStringProperty.value : s.predictWrongStringProperty.value} ${sentence}`;
+    });
     const details = computed(
-      [formula, totalsText, normalized, exact, sides, xProperty, yProperty, sizeProperty],
-      () =>
-        `${canvasText(formula.value)}. (x, y) = (${format(xProperty.value)}, ${format(yProperty.value)}). A = ${format(sizeProperty.value ** 2)}. ${totalsText.value}. ${normalized.value}. ${exact.value.replace(/<[^>]+>/g, "")}. ${sides.value}.`,
+      [formula, totalsText, normalized, exact, sides, xProperty, yProperty, sizeProperty, revealed, question, feedback],
+      () => {
+        const start = `${canvasText(formula.value)}. (x, y) = (${format(xProperty.value)}, ${format(yProperty.value)}). A = ${format(sizeProperty.value ** 2)}.`;
+        // The measurements answer the prediction, so the description holds them back too.
+        return revealed.value
+          ? `${start} ${feedback.value} ${totalsText.value}. ${normalized.value}. ${exact.value.replace(/<[^>]+>/g, "")}. ${sides.value}.`
+          : `${start} ${question.value.replace(/<[^>]+>/g, "")} ${s.gateMeasureStringProperty.value}`;
+      },
     );
     const plane = new Plane(new Range(-2.55, 2.55), new Range(-2.55, 2.55));
     const plot = new PlotCanvas(properties, (context, colors) => {
@@ -67,6 +91,10 @@ export class DivergenceVsCurlScreenView extends LabView {
       drawField(context, plane, fieldProperty.value, colors);
       const result = totals();
       edges().forEach((edge, index) => {
+        if (!revealed.value) {
+          line(context, edge.map(plane.project), colors.accent, 3);
+          return;
+        }
         const [[x, y], [a, b]] = edge;
         const [u, v] = midpoint(edge);
         line(context, edge.map(plane.project), colors.accent, 3);
@@ -109,6 +137,19 @@ export class DivergenceVsCurlScreenView extends LabView {
       dependencies: [xProperty, yProperty, sizeProperty],
       cursor: "nesw-resize",
     });
+    const panelText = (value: typeof question, bold = false) =>
+      new RichText(value, {
+        font: `${bold ? "bold " : ""}14px sans-serif`,
+        lineWrap: 300,
+        fill: Colors.textColorProperty,
+      });
+    const reading = (value: typeof question, bold = false) =>
+      new RichText(value, {
+        font: `${bold ? "bold " : ""}15px sans-serif`,
+        maxWidth: 300,
+        fill: Colors.textColorProperty,
+      });
+    const signButtons = signs.map((sign) => button(s[`${sign}StringProperty`], () => prediction.commit(sign)));
     const listParent = new Node();
     super(
       {
@@ -123,8 +164,21 @@ export class DivergenceVsCurlScreenView extends LabView {
           slider(s.yStringProperty, yProperty, 0.05),
           slider(s.sizeStringProperty, sizeProperty, 0.1),
           checkbox(s.circulationStringProperty, circulationProperty),
+          panelText(question, true),
+          new HBox({ spacing: 8, children: signButtons }),
+          panelText(feedback),
+          reading(formula, true),
+          new GatedNode(
+            new VBox({
+              spacing: 8,
+              align: "left",
+              children: [reading(totalsText), reading(normalized), reading(exact), reading(sides)],
+            }),
+            revealed,
+            s.gateMeasureStringProperty,
+          ),
         ],
-        readouts: [formula, totalsText, normalized, exact, sides],
+        readouts: [],
         reset: () => model.reset(),
       },
       options,

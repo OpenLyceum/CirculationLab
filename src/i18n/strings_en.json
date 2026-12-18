@@ -77,7 +77,16 @@
         "size": "Probe side length",
         "circulation": "Show circulation on edges",
         "limit": "At the centre:",
-        "corner": "Probe corner"
+        "corner": "Probe corner",
+        "predictDivergence": "Before measuring: at the centre of the square, is ∇ · F positive, zero or negative?",
+        "predictCurl": "Before measuring: at the centre of the square, is (∇ × F)<sub>z</sub> positive, zero or negative?",
+        "positive": "Positive",
+        "zero": "Zero",
+        "negative": "Negative",
+        "predictRight": "Right.",
+        "predictWrong": "Not quite.",
+        "predictAnswer": "It is {{value}} at the centre.",
+        "gateMeasure": "Predict first: the flux, the circulation and their limits appear once you answer."
       },
       "responses": {
         "showingCirculation": "Edges show circulation. {{totals}}",

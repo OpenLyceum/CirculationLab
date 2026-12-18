@@ -24,6 +24,12 @@ Circulation Lab (`circulation-lab`) teaches line integrals, flux and circulation
 | `tests/work-drawing.test.ts` | Drawing path 2: spacing, A → stroke → B, path independence for the gradient field, clear and reset |
 | `tests/vector-math.test.ts` | Divergence and curl against F, path independence exactly for the curl-free fields (presets and a drawn zigzag), probe convergence, Green for nonlinear fields, Stokes for every cap |
 
+## Predict, then reveal
+
+Div & Curl asks for the sign of ∇ · F (or of (∇ × F)z in circulation mode) at the square's centre before measuring. The flux and circulation readouts and the edge arrows wait behind the gate. A new field or mode asks again; moving or resizing the square does not.
+
+`src/common/model/Prediction.ts` (the commitment and its verdict, judged when made; listed properties re-arm it) and `src/common/GatedNode.ts` (hides the evidence, on screen and in the PDOM, behind a dashed placeholder of the same size) are shared by the math sims. Keep the copies identical apart from the Colors import, and copy a fix to every sim that has them.
+
 ## Compliance carve-outs
 
 None yet.
