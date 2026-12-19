@@ -117,6 +117,11 @@ export class StringManager {
     return stringProperties.a11y.stokes;
   }
 
+  /** Accessibility strings for every screen, one group per screen key. */
+  public getA11yStrings() {
+    return stringProperties.a11y;
+  }
+
   /**
    * Simulation-specific preference labels shown in Preferences → Simulation.
    */
