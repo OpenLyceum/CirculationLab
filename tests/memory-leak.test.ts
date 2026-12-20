@@ -9,12 +9,24 @@
  * tests below using forceGC().
  */
 
+import { BooleanProperty, StringProperty } from "scenerystack/axon";
+import { Rectangle } from "scenerystack/scenery";
+import { describe, it } from "vitest";
+import CirculationLabColors from "../src/CirculationLabColors.js";
+import { GatedNode } from "../src/common/GatedNode.js";
+import { Prediction } from "../src/common/model/Prediction.js";
 import { FluxThroughAGateModel } from "../src/gate/model/FluxThroughAGateModel.js";
 import { GreensTheoremByCancellationModel } from "../src/green/model/GreensTheoremByCancellationModel.js";
 import { DivergenceVsCurlModel } from "../src/probe/model/DivergenceVsCurlModel.js";
 import { OneRimTwoSurfacesModel } from "../src/stokes/model/OneRimTwoSurfacesModel.js";
 import { SameDestinationDifferentWorkModel } from "../src/work/model/SameDestinationDifferentWorkModel.js";
-import { describeDisposalLeaks } from "./helpers/memoryLeak.js";
+import { describeDisposalLeaks, expectNoListenerGrowth } from "./helpers/memoryLeak.js";
+
+/** Outlive every Prediction / GatedNode instance, as scene and localized Properties do in the sim. */
+const predictionRearmProperty = new BooleanProperty(false);
+const gatedRevealedProperty = new BooleanProperty(false);
+const gatedMessageProperty = new StringProperty("Commit to a prediction first.");
+const gatedEvidenceNode = new Rectangle(0, 0, 120, 40);
 
 describeDisposalLeaks([
   { name: "SameDestinationDifferentWorkModel", create: () => new SameDestinationDifferentWorkModel() },
@@ -22,4 +34,31 @@ describeDisposalLeaks([
   { name: "DivergenceVsCurlModel", create: () => new DivergenceVsCurlModel() },
   { name: "GreensTheoremByCancellationModel", create: () => new GreensTheoremByCancellationModel() },
   { name: "OneRimTwoSurfacesModel", create: () => new OneRimTwoSurfacesModel() },
+  {
+    name: "Prediction",
+    create: () => new Prediction(() => "positive", [predictionRearmProperty]),
+    keepAlive: () => [predictionRearmProperty],
+  },
+  {
+    name: "GatedNode",
+    create: () => new GatedNode(gatedEvidenceNode, gatedRevealedProperty, gatedMessageProperty),
+    keepAlive: () => [gatedEvidenceNode, gatedRevealedProperty, gatedMessageProperty],
+  },
 ]);
+
+describe("GatedNode listener cleanup", () => {
+  it("disposes internal placeholder, label, and border listeners on shared Properties", async () => {
+    await expectNoListenerGrowth(
+      [
+        gatedRevealedProperty,
+        gatedMessageProperty,
+        CirculationLabColors.textColorProperty,
+        gatedEvidenceNode.boundsProperty,
+      ],
+      () => {
+        const node = new GatedNode(gatedEvidenceNode, gatedRevealedProperty, gatedMessageProperty);
+        node.dispose();
+      },
+    );
+  });
+});
