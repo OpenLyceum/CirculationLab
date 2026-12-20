@@ -1,72 +1,63 @@
-# Implementation Notes — Circulation Lab
+# Circulation Lab — Implementation Notes
 
-## Architecture & File Map
+How the code is organised and why. The mathematics, ranges and defaults are in [model.md](model.md).
 
-The simulation follows the standard SceneryStack bootstrap chain (`src/main.ts` imports `src/brand.ts` → `src/splash.ts` → `src/assert.ts` → `src/init.ts` first) and registers five independent screens:
+## Architecture
 
-| Screen package | Model | View | Keyboard help |
-|---|---|---|---|
-| `src/work/` | `SameDestinationDifferentWorkModel.ts` | `SameDestinationDifferentWorkScreenView.ts` | `SameDestinationDifferentWorkKeyboardHelpContent.ts` |
-| `src/gate/` | `FluxThroughAGateModel.ts` | `FluxThroughAGateScreenView.ts` | `FluxThroughAGateKeyboardHelpContent.ts` |
-| `src/probe/` | `DivergenceVsCurlModel.ts` | `DivergenceVsCurlScreenView.ts` | `DivergenceVsCurlKeyboardHelpContent.ts` |
-| `src/green/` | `GreensTheoremByCancellationModel.ts` | `GreensTheoremByCancellationScreenView.ts` | `GreensTheoremByCancellationKeyboardHelpContent.ts` |
-| `src/stokes/` | `OneRimTwoSurfacesModel.ts` | `OneRimTwoSurfacesScreenView.ts` | `OneRimTwoSurfacesKeyboardHelpContent.ts` |
+Five screens, each a model of plain Properties and a view that draws one canvas plot:
 
-Each screen directory also contains its `*Screen.ts` entry point (`SameDestinationDifferentWorkScreen.ts`, `FluxThroughAGateScreen.ts`, `DivergenceVsCurlScreen.ts`, `GreensTheoremByCancellationScreen.ts`, `OneRimTwoSurfacesScreen.ts`).
-
-### Core & Shared Modules
-
-- `src/CirculationLabConstants.ts`: Hoisted layout dimensions (`SCREEN_VIEW_MARGIN`, `PANEL_CORNER_RADIUS`, `PLOT_WIDTH = 590`, `PLOT_HEIGHT = 420`, `PLOT_MARGIN`, `PANEL_MIN_WIDTH`, `PANEL_GAP`, `TITLE_TO_PLOT_GAP`), field-grid constants (`FIELD_LIMIT`, `FIELD_STEP`, `LONGEST_ARROW`), gate defaults/bounds, `SIMPSON_PANELS`, and freehand stroke thresholds (`STROKE_MIN_STEP`, `STROKE_MAX_POINTS`).
-- `src/CirculationLabColors.ts`: `ProfileColorProperty` definitions supporting default and Projector Mode color profiles.
-- `src/CirculationLabNamespace.ts`: Simulation namespace registration.
-- `src/common/model/VectorMath.ts`: Pure mathematical calculations—10-field library, `lineIntegral`, `polylinePath`, `pathBetween`, `gateGeometry`, `gateFlux`, `squareEdges`, `probeTotals`, `tiledRegion`, `boundaryCirculation`, `curlIntegral`, `capPoint`, `capNormal`, and `stokesTotals`.
-- `src/common/LabView.ts`: Shared screen shell and widget helpers kept structurally aligned with `ContourExplorer` (`LabView`, `PlotCanvas`, `Plane`, `computed`, `format`, `slider`, `checkbox`, `comboBox`, `button`, `choice`, `addPointDrag`, and canvas helpers `line`, `arrow`, `dot`, `plotLabel`).
-- `src/common/LabScreenSummaryContent.ts`: Extracted `ScreenSummaryContent` subclass instantiated by `LabView` with each screen’s play-area, control-area, interaction-hint, and live `details` properties.
-- `src/common/PointGrip.ts`: Local `addPointGrip` factory building visible, focusable Scenery `Circle` grips with both `DragListener` and `KeyboardDragListener` support (returns the grip node so screens can toggle visibility). Kept separate from `LabView.ts` so `LabView.ts` stays aligned with `ContourExplorer`.
-- `src/common/FieldPlot.ts`: Field-arrow grid renderer (`drawField`, `strongest`), `fieldChoices` combo-box descriptors, `canvasText` superscript converter, and `midpoint`.
-- `src/common/Projection.ts`: Orthographic 3D projection (`orthographic`) shared with `ContourExplorer` and `DoubleIntegralBuilder`.
-- `src/common/CirculationLabButtonOptions.ts`, `src/common/CirculationLabPanel.ts`, `src/common/CirculationLabScreenIcons.ts`: Shared button styling, panel wrapper, and home/navbar screen icons.
-
-## Rendering & Geometry Details
-
-- **Plot rendering (`PlotCanvas`):** Subclasses Scenery `CanvasNode` (`590 × 420` px) and repaints whenever any supplied model dependency, active color profile property, or `localeProperty` changes.
-- **Green’s theorem edge pairing:** `tiledRegion` builds cells in integer grid coordinates first so opposite-direction shared edges match by exact string keys (`"${b}:${a}"`) before transforming vertices into world coordinates `[-1, 1]²`.
-- **Stokes 3D view:** Projects a `6 × 32` ring-sector mesh of the chosen cap using `orthographic(yaw, 31, 126, [295, 276])` and painter-sorts faces by average projected depth before drawing the rim, orientation arrows, surface normals, and vertical curl arrows.
-- **Combo-box layering:** Each screen passes a `listParent` `Node` to `LabView`, which places it above the plot, control panel, and Reset All button so open drop-down lists are never clipped.
-
-## Interactive Handles & Keyboard Navigation
-
-| Screen | Direct pointer interaction | Keyboard interaction |
+| Folder | Screen | Model |
 |---|---|---|
-| **Work** | Drag `A` or `B` `PointGrip`; in `freehand` mode, drag anywhere on the plot canvas to start/extend a stroke or drag the pen `PointGrip` | Tab to `A`, `B`, or (in `freehand` mode) the drawing pen `PointGrip` and move with arrow keys (`0.05` step; Shift+arrow `0.01` step, each step extending the stroke) |
-| **Gate** | Drag anywhere on the plot (`addPointDrag`) to move the gate center; drag either end `PointGrip` to rotate and resize around the center (clamped to the plot plane; `plot.clipArea` prevents bounds growth) | Tab to the plot target for center `(x, y)` or either end `PointGrip`, or use the length, `x`, `y`, and angle sliders |
-| **Div & Curl** | Drag anywhere on the plot (`addPointDrag`) to move the probe center; drag the upper-right corner `PointGrip` to resize about the center | Tab to the plot target or the corner `PointGrip` (horizontal and vertical offsets are summed so every arrow key changes side length by one step), or use the sliders |
-| **Green** | Click any cell on the plot to select/deselect it | Focus the cell picker overlay and use arrow keys to step across adjacent cells (`Escape` clears selection); Back/Next buttons step cancellation stages |
-| **Stokes** | Drag horizontally on the plot (`YAW_PER_PIXEL = 0.4`) to rotate the view | Use the View angle slider (and Surface, Cap height, Reverse orientation controls) |
+| `src/work/` | Work | `SameDestinationDifferentWorkModel` — endpoints, path kind, progress, drawn stroke |
+| `src/gate/` | Gate | `FluxThroughAGateModel` — centre, length, angle, flip |
+| `src/probe/` | Div & Curl | `DivergenceVsCurlModel` — centre, size, flux/circulation mode, `Prediction` |
+| `src/green/` | Green | `GreensTheoremByCancellationModel` — field, L-shape, divisions, stage, flip, selected cell |
+| `src/stokes/` | Stokes | `OneRimTwoSurfacesModel` — cap shape, height, yaw, flip |
 
-## Accessibility, Localization & Preferences
+The models hold only inputs. Every readout is computed on demand from the pure functions in `src/common/model/VectorMath.ts` (field library, `lineIntegral`, `polylinePath`, `pathBetween`, gate, probe, `tiledRegion`, `boundaryCirculation`, `curlIntegral`, caps, `stokesTotals`), so the tests exercise the mathematics without a view.
 
-- **PDOM structure:** `LabView` wraps `title`, `plot`, `panel`, `reset`, and `listParent` in an inner `content` `Node` and sets `pdomOrder: [config.plot, panel, reset]` on that container rather than directly on `ScreenView`.
-- **Summaries & keyboard help:** Each screen supplies strings via `src/i18n/StringManager.ts` to `LabScreenSummaryContent` and pairs its `Screen` with a dedicated `*KeyboardHelpContent.ts` (`TwoColumnKeyboardHelpContent`).
-- **Localization:** Supports dynamic locale switching via `src/i18n/strings_en.json`, `src/i18n/strings_es.json`, and `src/i18n/strings_fr.json`. Numeric readouts and axis ticks format through `Intl.NumberFormat(localeProperty.value, ...)`.
-- **Preferences & query parameters:** `src/main.ts` enables Projector Mode, Interactive Highlights, and Dynamic Locale in `PreferencesModel`. Simulation-specific scaffolding lives in `src/preferences/CirculationLabPreferencesModel.ts`, `src/preferences/CirculationLabPreferencesNode.ts`, and `src/preferences/circulationLabQueryParameters.ts` (currently no custom sim preferences or public query parameters).
+Shared view code in `src/common/`:
 
-## Disposal & Memory Management
+- `LabView.ts`: the screen shell (title, plot, control panel, Reset All, combo-box list layer), `PlotCanvas` (a `CanvasNode` repainted when any listed dependency, colour or the locale changes), `Plane` (model ↔ canvas mapping), slider/checkbox/combo/button helpers and `addPointDrag` (drag anywhere on the plot to move a point).
+- `PointGrip.ts`: `addPointGrip`, a visible, focusable grip (Work A/B and pen, gate ends, probe corner) with pointer and keyboard drag.
+- `FieldPlot.ts`: field-arrow grid, the field combo entries, superscripts on canvas.
+- `Projection.ts`: orthographic projection for the Stokes cap.
+- `GatedNode.ts`, `model/Prediction.ts`: predict-then-reveal (Div & Curl only).
 
-- Every screen model stores its Axon properties in a `readonly properties` tuple and disposes all of them in `dispose()`. (`GreensTheoremByCancellationModel` links `divisionsProperty` and `lShapeProperty` to clear `selectedCellProperty`, and all three are disposed together.)
-- `PlotCanvas` unlinks every model, color, and locale dependency in its disposable callback.
-- `addPointDrag`, `addPointGrip`, and screen-local overlays (`canvas` pencil, cell `picker`, Stokes `turn`) remove and dispose their input listeners and `Multilink` instances when disposed.
+## Key design decisions
 
-## Tooling & Testing
+- **`LabView.ts` stays identical to ContourExplorer's copy** apart from the sim prefix; `Projection.ts` is also shared with DoubleIntegralBuilder. That is why the grips live in a separate `PointGrip.ts`. Copy fixes across the sims rather than letting the files drift.
+- **Integrals are computed, even where the answer is known.** The Stokes curl flux is integrated over 64 rings although it must equal π; the Green curl integral is quadrature, not `curl × area`. The readouts are evidence, so they come from the same numerics a student would trust.
+- **Simpson per smooth piece.** `lineIntegral` splits a path at its declared `corners` and keeps the difference quotient for r′ inside each piece; integrating across a corner would smear the kink and break path independence for the detour and drawn paths. A drawn polyline has up to 242 vertices, so it uses 8 panels per segment instead of 64.
+- **Exact edge pairing in `tiledRegion`.** Cells are built in integer grid coordinates, and an edge cancels when the key `"b:a"` of its reverse is already present. Only then are vertices mapped to \([-1, 1]^2\); matching floating-point world coordinates would miss pairs.
+- **Selection is cleared in the model.** `GreensTheoremByCancellationModel` lazy-links `divisionsProperty` and `lShapeProperty` to reset `selectedCellProperty` (range −1…63), so a stale index never points at a different cell.
+- **The prediction is judged when committed** (`Prediction.answeredAs`), so moving the probe after answering does not flip the verdict. It re-arms only on field or mode changes.
+- **Drawing:** a plot drag calls `clearDrawing()` and then `draw(point, true)`, so every drag starts a new stroke; only the pen grip extends one. Pen keyboard moves are forced, so Shift+arrow steps (0.01, below `STROKE_MIN_STEP`) still add points.
 
-- **Runtime & stack:** Node `>=26` (`engines.node` and `devEngines.runtime`), TypeScript 7, Biome, Vite 8, SceneryStack 3, Knip (`npm run check:unused`), and dependency-cruiser (`npm run check:architecture`).
-- **Unit & model tests (Vitest + happy-dom):**
-  - `tests/setup.ts`: test environment setup.
-  - `tests/vector-math.test.ts`: verifies analytical divergence/curl against finite differences, conservative path independence (presets and drawn zigzag), probe convergence, Green’s theorem on nonlinear fields, and Stokes’ theorem across all cap shapes.
-  - `tests/work-drawing.test.ts`: covers freehand stroke spacing, `A → stroke → B` construction, path independence in the gradient field, clear, and reset.
-  - `tests/memory-leak.test.ts` (with `tests/helpers/memoryLeak.ts`): verifies GC reclamation and disposal idempotency for all five screen models.
-- **Policy & architecture tests:** `tests/architecture.node-test.ts` and `tests/biome-plugins.node-test.ts` (`npm run test:architecture`).
-- **Browser, soak & fuzz tests (Playwright / Vitest):**
-  - `tests/browser/plot-keyboard.spec.ts` (`npm run test:browser`): end-to-end keyboard interaction checks on plot controls.
-  - `tests/soak/headless.soak.ts` (with `tests/helpers/headlessSoak.ts`) and `tests/soak/browser.spec.ts` (`npm run test:soak`).
-  - `tests/fuzz/fuzz.spec.ts` (`npm run test:fuzz`, `test:fuzz:quick`, `test:fuzz:long`).
+## Rendering
+
+- Field arrows: `drawField` scales by `strongest(field)` over the sampling grid, so arrow length is relative within a field, not comparable between fields.
+- Gate: end grips clamp the length so both ends stay within ±2.5, and the plot has a `clipArea` so a grip near the edge cannot grow the node's bounds and shift the layout.
+- Green: cell labels are drawn only for at most 16 cells (`MAX_LABELLED_CELLS`); beyond that they overlap.
+- Stokes: a 6 × 32 ring-sector mesh projected with `orthographic(yaw, 31, 126, [295, 276])`, painter-sorted by mean depth, then the rim, orientation arrows, normals and curl arrows. Horizontal drag turns it at 0.4° per pixel.
+- Each screen passes a `listParent` to `LabView`, layered above the plot and panel so open combo lists are never clipped.
+
+## Accessibility
+
+| Screen | Pointer | Keyboard |
+|---|---|---|
+| Work | drag A, B or the pen grip; drag on the plot to draw a new stroke | arrows on A, B or the pen (0.05, Shift 0.01) |
+| Gate | drag on the plot moves the centre; end grips turn and resize | plot drag target, end grips, sliders |
+| Div & Curl | drag on the plot moves the centre; corner grip resizes | plot target; corner grip (offsets are summed, so each arrow key changes the side by 0.05); sliders; sign buttons |
+| Green | click a cell to select it | arrow keys on the cell picker, Escape clears; Back/Next for stages |
+| Stokes | horizontal drag turns the view | view-angle slider |
+
+`LabView` sets `pdomOrder: [plot, panel, reset]` on an inner container. Each screen's summary (`LabScreenSummaryContent`) includes live `details` text; on Div & Curl the details withhold the measurements until the prediction is made, matching what `GatedNode` hides visually. Each screen has its own `*KeyboardHelpContent.ts`.
+
+## Testing
+
+- `tests/vector-math.test.ts`: divergence and curl against finite differences of F; exact path independence for the curl-free fields (preset paths and a drawn zigzag); probe ratios converging to the pointwise values; Green for the nonlinear fields; Stokes for every cap.
+- `tests/work-drawing.test.ts`: stroke spacing, A → stroke → B, path independence for `gradient`, clear and reset.
+- `tests/prediction.test.ts`: the shared `Prediction` (hidden until committed, judged at commit, re-arms, stops listening once disposed).
+- `tests/probe-prediction.test.ts`: Div & Curl judges the divergence sign, then the curl sign, and stays revealed while the square moves.
+- `tests/browser/plot-keyboard.spec.ts`: keyboard operation of the plot grips in a real browser.
