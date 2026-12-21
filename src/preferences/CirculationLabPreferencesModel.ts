@@ -2,33 +2,30 @@
  * CirculationLabPreferencesModel.ts
  *
  * Model for the simulation-specific preferences shown in Preferences →
- * Simulation. Keep this empty shell until the sim needs real preferences; the
- * empty until the sim needs a preference.
+ * Simulation. Each preference Property takes its initial value from the
+ * corresponding query parameter in circulationLabQueryParameters.
+ *
+ * The sim's one preference is whether the Div & Curl screen asks for a
+ * prediction before it shows its measurements.
  */
+import { BooleanProperty } from "scenerystack/axon";
+import type { Tandem } from "scenerystack/tandem";
 import CirculationLabNamespace from "../CirculationLabNamespace.js";
-import "./circulationLabQueryParameters.js";
+import circulationLabQueryParameters from "./circulationLabQueryParameters.js";
 
 export class CirculationLabPreferencesModel {
-  // Pattern for a preference (skill: scenerystack-preferences). Every preference is
-  // one chain: query parameter → Property here → label in every strings_*.json →
-  // control in CirculationLabPreferencesNode → reset() below.
-  //
-  //   import { BooleanProperty } from "scenerystack/axon";
-  //   import circulationLabQueryParameters from "./circulationLabQueryParameters.js"; // replaces the bare import
-  //
-  //   public readonly showGridProperty: BooleanProperty;
-  //
-  //   // in the constructor (rename _tandem → tandem):
-  //   this.showGridProperty = new BooleanProperty(
-  //     circulationLabQueryParameters.showGrid,
-  //     tandem ? { tandem: tandem.createTandem("showGridProperty") } : undefined,
-  //   );
-  //
-  //   // in reset():
-  //   this.showGridProperty.reset();
+  /** Whether Div & Curl hides its measurements until the student predicts a sign. */
+  public readonly predictFirstProperty: BooleanProperty;
+
+  public constructor(tandem?: Tandem) {
+    this.predictFirstProperty = new BooleanProperty(
+      circulationLabQueryParameters.predictFirst,
+      tandem ? { tandem: tandem.createTandem("predictFirstProperty") } : undefined,
+    );
+  }
 
   public reset(): void {
-    // No sim-specific preferences yet.
+    this.predictFirstProperty.reset();
   }
 }
 

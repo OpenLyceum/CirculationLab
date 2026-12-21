@@ -15,6 +15,7 @@ import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import CirculationLabColors from "../CirculationLabColors.js";
 import { createDivergenceVsCurlIcon } from "../common/CirculationLabScreenIcons.js";
+import type { CirculationLabPreferencesModel } from "../preferences/CirculationLabPreferencesModel.js";
 import { DivergenceVsCurlModel } from "./model/DivergenceVsCurlModel.js";
 import { DivergenceVsCurlKeyboardHelpContent } from "./view/DivergenceVsCurlKeyboardHelpContent.js";
 import { DivergenceVsCurlScreenView } from "./view/DivergenceVsCurlScreenView.js";
@@ -23,13 +24,13 @@ import { DivergenceVsCurlScreenView } from "./view/DivergenceVsCurlScreenView.js
 type DivergenceVsCurlScreenOptions = ScreenOptions & { tandem: Tandem };
 
 export class DivergenceVsCurlScreen extends Screen<DivergenceVsCurlModel, DivergenceVsCurlScreenView> {
-  public constructor(options: DivergenceVsCurlScreenOptions) {
+  public constructor(preferences: CirculationLabPreferencesModel, options: DivergenceVsCurlScreenOptions) {
     super(
       // Model factory — called once when the screen is first shown
       () => new DivergenceVsCurlModel(),
       // View factory — receives the model instance
       (model) =>
-        new DivergenceVsCurlScreenView(model, {
+        new DivergenceVsCurlScreenView(model, preferences, {
           tandem: options.tandem.createTandem("view"),
         }),
       optionize<DivergenceVsCurlScreenOptions, EmptySelfOptions, ScreenOptions>()(

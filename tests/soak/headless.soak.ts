@@ -15,6 +15,7 @@ import { Tandem } from "scenerystack/tandem";
 import CirculationLabColors from "../../src/CirculationLabColors.js";
 import { FluxThroughAGateScreen } from "../../src/gate/FluxThroughAGateScreen.js";
 import { GreensTheoremByCancellationScreen } from "../../src/green/GreensTheoremByCancellationScreen.js";
+import { CirculationLabPreferencesModel } from "../../src/preferences/CirculationLabPreferencesModel.js";
 import { DivergenceVsCurlScreen } from "../../src/probe/DivergenceVsCurlScreen.js";
 import { OneRimTwoSurfacesScreen } from "../../src/stokes/OneRimTwoSurfacesScreen.js";
 import { SameDestinationDifferentWorkScreen } from "../../src/work/SameDestinationDifferentWorkScreen.js";
@@ -27,7 +28,10 @@ describeHeadlessSoak({
       tandem: Tandem.OPT_OUT,
     }),
     new FluxThroughAGateScreen({ name: new StringProperty("Flux Through a Gate"), tandem: Tandem.OPT_OUT }),
-    new DivergenceVsCurlScreen({ name: new StringProperty("Divergence vs. Curl"), tandem: Tandem.OPT_OUT }),
+    new DivergenceVsCurlScreen(new CirculationLabPreferencesModel(), {
+      name: new StringProperty("Divergence vs. Curl"),
+      tandem: Tandem.OPT_OUT,
+    }),
     new GreensTheoremByCancellationScreen({
       name: new StringProperty("Green’s Theorem by Cancellation"),
       tandem: Tandem.OPT_OUT,

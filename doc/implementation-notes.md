@@ -34,6 +34,19 @@ Shared view code in `src/common/`:
 - **The prediction is judged when committed** (`Prediction.answeredAs`), so moving the probe after answering does not flip the verdict. It re-arms only on field or mode changes.
 - **Drawing:** a plot drag calls `clearDrawing()` and then `draw(point, true)`, so every drag starts a new stroke; only the pen grip extends one. Pen keyboard moves are forced, so Shift+arrow steps (0.01, below `STROKE_MIN_STEP`) still add points.
 
+## Query parameters and preferences
+
+Declared and documented in `src/preferences/circulationLabQueryParameters.ts`.
+
+| Parameter | Type (default) | Effect | Live preference? |
+|---|---|---|---|
+| `predictFirst` | boolean (`true`) | Div & Curl asks for the sign at the centre before showing the readouts and edge arrows. With it off, `DivergenceVsCurlScreenView` gates on `prediction.revealedProperty \|\| !predictFirst`, so the evidence shows at once, and the question, sign buttons and feedback are hidden. | Yes: Preferences → Simulation checkbox |
+
+`main.ts` builds one `CirculationLabPreferencesModel` and passes it positionally to
+`DivergenceVsCurlScreen`. The shared `Prediction.ts` and `GatedNode.ts` are untouched (they
+stay identical across the math sims); the preference is applied in the view only. Reset All
+does not touch preferences.
+
 ## Rendering
 
 - Field arrows: `drawField` scales by `strongest(field)` over the sampling grid, so arrow length is relative within a field, not comparable between fields.
@@ -60,4 +73,5 @@ Shared view code in `src/common/`:
 - `tests/work-drawing.test.ts`: stroke spacing, A → stroke → B, path independence for `gradient`, clear and reset.
 - `tests/prediction.test.ts`: the shared `Prediction` (hidden until committed, judged at commit, re-arms, stops listening once disposed).
 - `tests/probe-prediction.test.ts`: Div & Curl judges the divergence sign, then the curl sign, and stays revealed while the square moves.
+- `tests/predict-first-preference.test.ts`: the `predictFirst` preference starts from its query parameter, and turning it off shows the Div & Curl evidence live.
 - `tests/browser/plot-keyboard.spec.ts`: keyboard operation of the plot grips in a real browser.

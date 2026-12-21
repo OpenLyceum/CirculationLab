@@ -35,7 +35,7 @@ onReadyToLaunch(() => {
   const stringManager = StringManager.getInstance();
 
   // Simulation-specific preferences; initial values come from circulationLabQueryParameters.
-  const simPreferences = new CirculationLabPreferencesModel();
+  const simPreferences = new CirculationLabPreferencesModel(Tandem.ROOT.createTandem("preferences"));
 
   const screens = [
     new SameDestinationDifferentWorkScreen({
@@ -48,7 +48,7 @@ onReadyToLaunch(() => {
       tandem: Tandem.ROOT.createTandem("gateScreen"),
       backgroundColorProperty: CirculationLabColors.backgroundColorProperty,
     }),
-    new DivergenceVsCurlScreen({
+    new DivergenceVsCurlScreen(simPreferences, {
       name: stringManager.getScreenNames().probeStringProperty,
       tandem: Tandem.ROOT.createTandem("probeScreen"),
       backgroundColorProperty: CirculationLabColors.backgroundColorProperty,

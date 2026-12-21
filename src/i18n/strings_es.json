@@ -147,6 +147,7 @@
     }
   },
   "preferences": {
-    "title": "Simulación"
+    "title": "Simulación",
+    "predictFirst": "Pedir una predicción antes de mostrar las medidas (Div. y rot.)"
   }
 }

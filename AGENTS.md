@@ -28,6 +28,8 @@ Circulation Lab (`circulation-lab`) teaches line integrals, flux and circulation
 
 Div & Curl asks for the sign of ∇ · F (or of (∇ × F)z in circulation mode) at the square's centre before measuring. The flux and circulation readouts and the edge arrows wait behind the gate. A new field or mode asks again; moving or resizing the square does not.
 
+The `predictFirst` preference (`?predictFirst=false`, or Preferences → Simulation) turns the gate off: `DivergenceVsCurlScreenView` ORs it into the revealed state and hides the question. It is applied in the view so the shared files below stay identical.
+
 `src/common/model/Prediction.ts` (the commitment and its verdict, judged when made; listed properties re-arm it) and `src/common/GatedNode.ts` (hides the evidence, on screen and in the PDOM, behind a dashed placeholder of the same size) are shared by the math sims. Keep the copies identical apart from the Colors import, and copy a fix to every sim that has them.
 
 ## Compliance carve-outs

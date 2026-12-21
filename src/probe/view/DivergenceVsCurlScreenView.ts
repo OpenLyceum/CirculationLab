@@ -1,3 +1,4 @@
+import { DerivedProperty } from "scenerystack/axon";
 import { Range, toFixedNumber } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Node, RichText, VBox } from "scenerystack/scenery";
@@ -24,10 +25,15 @@ import {
 import { curl, divergence, fieldLabel, fields, probeTotals, squareEdges } from "../../common/model/VectorMath.js";
 import { addPointGrip } from "../../common/PointGrip.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import type { CirculationLabPreferencesModel } from "../../preferences/CirculationLabPreferencesModel.js";
 import { type DivergenceVsCurlModel, signs } from "../model/DivergenceVsCurlModel.js";
 
 export class DivergenceVsCurlScreenView extends LabView {
-  public constructor(model: DivergenceVsCurlModel, options?: ScreenViewOptions) {
+  public constructor(
+    model: DivergenceVsCurlModel,
+    preferences: CirculationLabPreferencesModel,
+    options?: ScreenViewOptions,
+  ) {
     const manager = StringManager.getInstance();
     const {
       controls: s,
@@ -36,8 +42,13 @@ export class DivergenceVsCurlScreenView extends LabView {
       screenSummary,
     } = manager.getDivergenceVsCurlA11yStrings();
     const { fieldProperty, xProperty, yProperty, sizeProperty, circulationProperty, prediction } = model;
-    const properties = [...model.properties, prediction.verdictProperty] as const;
-    const revealed = prediction.revealedProperty;
+    const { predictFirstProperty } = preferences;
+    // With the "predict first" preference off, the evidence is never gated.
+    const revealedProperty = new DerivedProperty(
+      [prediction.revealedProperty, predictFirstProperty],
+      (committed, predictFirst) => committed || !predictFirst,
+    );
+    const properties = [...model.properties, prediction.verdictProperty, revealedProperty] as const;
     const formula = computed([fieldProperty], () => `F = ${fieldLabel(fieldProperty.value)}`);
     const edges = () => squareEdges([xProperty.value, yProperty.value], sizeProperty.value);
     const totals = () => probeTotals(fieldProperty.value, edges());
@@ -76,11 +87,23 @@ export class DivergenceVsCurlScreenView extends LabView {
       return `${verdict === "right" ? s.predictRightStringProperty.value : s.predictWrongStringProperty.value} ${sentence}`;
     });
     const details = computed(
-      [formula, totalsText, normalized, exact, sides, xProperty, yProperty, sizeProperty, revealed, question, feedback],
+      [
+        formula,
+        totalsText,
+        normalized,
+        exact,
+        sides,
+        xProperty,
+        yProperty,
+        sizeProperty,
+        revealedProperty,
+        question,
+        feedback,
+      ],
       () => {
         const start = `${canvasText(formula.value)}. (x, y) = (${format(xProperty.value)}, ${format(yProperty.value)}). A = ${format(sizeProperty.value ** 2)}.`;
         // The measurements answer the prediction, so the description holds them back too.
-        return revealed.value
+        return revealedProperty.value
           ? `${start} ${feedback.value} ${totalsText.value}. ${normalized.value}. ${exact.value.replace(/<[^>]+>/g, "")}. ${sides.value}.`
           : `${start} ${question.value.replace(/<[^>]+>/g, "")} ${s.gateMeasureStringProperty.value}`;
       },
@@ -91,7 +114,7 @@ export class DivergenceVsCurlScreenView extends LabView {
       drawField(context, plane, fieldProperty.value, colors);
       const result = totals();
       edges().forEach((edge, index) => {
-        if (!revealed.value) {
+        if (!revealedProperty.value) {
           line(context, edge.map(plane.project), colors.accent, 3);
           return;
         }
@@ -150,6 +173,12 @@ export class DivergenceVsCurlScreenView extends LabView {
         fill: Colors.textColorProperty,
       });
     const signButtons = signs.map((sign) => button(s[`${sign}StringProperty`], () => prediction.commit(sign)));
+    const promptBox = new VBox({
+      spacing: 8,
+      align: "left",
+      visibleProperty: predictFirstProperty,
+      children: [panelText(question, true), new HBox({ spacing: 8, children: signButtons }), panelText(feedback)],
+    });
     const listParent = new Node();
     super(
       {
@@ -164,9 +193,7 @@ export class DivergenceVsCurlScreenView extends LabView {
           slider(s.yStringProperty, yProperty, 0.05),
           slider(s.sizeStringProperty, sizeProperty, 0.1),
           checkbox(s.circulationStringProperty, circulationProperty),
-          panelText(question, true),
-          new HBox({ spacing: 8, children: signButtons }),
-          panelText(feedback),
+          promptBox,
           reading(formula, true),
           new GatedNode(
             new VBox({
@@ -174,7 +201,7 @@ export class DivergenceVsCurlScreenView extends LabView {
               align: "left",
               children: [reading(totalsText), reading(normalized), reading(exact), reading(sides)],
             }),
-            revealed,
+            revealedProperty,
             s.gateMeasureStringProperty,
           ),
         ],
@@ -194,5 +221,7 @@ export class DivergenceVsCurlScreenView extends LabView {
     };
     circulationProperty.lazyLink(modeListener);
     this.addDisposable({ dispose: () => circulationProperty.unlink(modeListener) });
+    this.addDisposable(promptBox);
+    this.addDisposable(revealedProperty);
   }
 }
