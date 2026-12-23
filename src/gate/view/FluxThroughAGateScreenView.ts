@@ -5,7 +5,7 @@ import { Node } from "scenerystack/scenery";
 import type { ScreenViewOptions } from "scenerystack/sim";
 import { Utterance } from "scenerystack/utterance-queue";
 import { PLOT_HEIGHT, PLOT_WIDTH } from "../../CirculationLabConstants.js";
-import { canvasText, drawField, fieldChoices, strongest } from "../../common/FieldPlot.js";
+import { canvasText, drawField, fieldChoices, legibleTip, strongest } from "../../common/FieldPlot.js";
 import {
   addPointDrag,
   arrow,
@@ -70,7 +70,8 @@ export class FluxThroughAGateScreenView extends LabView {
       const start = plane.project([x, y]);
       const tip = plane.project([x + 0.65 * nx, y + 0.65 * ny]);
       line(context, ends.map(plane.project), colors.accent, 5);
-      // F · n along the gate: each arrow points along ±n, as long as the normal part of F there.
+      // F · n along the gate: each arrow points along ±n, as long as the normal part of F there
+      // (or the shortest legible length).
       const scale = 0.42 / strongest(fieldProperty.value);
       const [[ax, ay], [bx, by]] = ends;
       for (let i = 0; i < GATE_SAMPLES; i++) {
@@ -78,10 +79,11 @@ export class FluxThroughAGateScreenView extends LabView {
         const at: Point = [ax + (bx - ax) * t, ay + (by - ay) * t];
         const [p, q] = fieldVector(fieldProperty.value, at);
         const across = (p * nx + q * ny) * scale;
+        const tail = plane.project(at);
         arrow(
           context,
-          plane.project(at),
-          plane.project([at[0] + across * nx, at[1] + across * ny]),
+          tail,
+          legibleTip(tail, plane.project([at[0] + across * nx, at[1] + across * ny])),
           across >= 0 ? colors.alternate : colors.ink,
           2,
         );

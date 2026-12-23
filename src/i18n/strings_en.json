@@ -85,12 +85,12 @@
         "negative": "Negative",
         "predictRight": "Right.",
         "predictWrong": "Not quite.",
-        "predictAnswer": "It is {{value}} at the centre.",
+        "predictAnswer": "At ({{x}}, {{y}}), where you predicted, it was {{value}}.",
         "gateMeasure": "Predict first: the flux, the circulation and their limits appear once you answer."
       },
       "responses": {
-        "showingCirculation": "Edges show circulation. {{totals}}",
-        "showingFlux": "Edges show flux. {{totals}}"
+        "showingCirculation": "Edges show circulation. {{details}}",
+        "showingFlux": "Edges show flux. {{details}}"
       },
       "heading": "Divergence vs. Curl"
     },
@@ -117,7 +117,14 @@
       },
       "responses": {
         "stageChanged": "Stage: {{stage}}. {{circulation}}",
-        "cellCleared": "Cell selection cleared."
+        "cellCleared": "Cell selection cleared.",
+        "cellSelected": "Cell centered at ({{x}}, {{y}}). {{selected}}"
+      },
+      "keyboardHelp": {
+        "chooseCell": "Choose a cell",
+        "chooseCellDescription": "Choose a neighboring cell with the arrow keys",
+        "clearCell": "Clear the choice",
+        "clearCellDescription": "Clear the chosen cell with Escape"
       },
       "heading": "Green’s Theorem by Cancellation"
     },

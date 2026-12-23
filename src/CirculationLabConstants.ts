@@ -59,6 +59,9 @@ export const FIELD_STEP = 0.5;
 /** Longest drawn field arrow, in model units, for the strongest vector in view. */
 export const LONGEST_ARROW = 0.42;
 
+/** Shortest drawn arrow for a nonzero vector (px), so its direction still shows beside much stronger ones. */
+export const SHORTEST_ARROW = 7;
+
 /** Default flux-gate length (model units). */
 export const DEFAULT_GATE_LENGTH = 1.4;
 
@@ -87,6 +90,7 @@ CirculationLabNamespace.register("CirculationLabConstants", {
   FIELD_LIMIT,
   FIELD_STEP,
   LONGEST_ARROW,
+  SHORTEST_ARROW,
   DEFAULT_GATE_LENGTH,
   GATE_LENGTH_MIN,
   GATE_LENGTH_MAX,

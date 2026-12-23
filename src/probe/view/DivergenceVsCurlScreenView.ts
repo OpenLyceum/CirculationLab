@@ -26,7 +26,7 @@ import { curl, divergence, fieldLabel, fields, probeTotals, squareEdges } from "
 import { addPointGrip } from "../../common/PointGrip.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { CirculationLabPreferencesModel } from "../../preferences/CirculationLabPreferencesModel.js";
-import { type DivergenceVsCurlModel, signs } from "../model/DivergenceVsCurlModel.js";
+import { type DivergenceVsCurlModel, type Sign, signs } from "../model/DivergenceVsCurlModel.js";
 
 export class DivergenceVsCurlScreenView extends LabView {
   public constructor(
@@ -41,7 +41,8 @@ export class DivergenceVsCurlScreenView extends LabView {
       headingStringProperty,
       screenSummary,
     } = manager.getDivergenceVsCurlA11yStrings();
-    const { fieldProperty, xProperty, yProperty, sizeProperty, circulationProperty, prediction } = model;
+    const { fieldProperty, xProperty, yProperty, sizeProperty, circulationProperty, prediction, judgedAtProperty } =
+      model;
     const { predictFirstProperty } = preferences;
     // With the "predict first" preference off, the evidence is never gated.
     const revealedProperty = new DerivedProperty(
@@ -72,17 +73,22 @@ export class DivergenceVsCurlScreenView extends LabView {
       const formulaSymbol = circulationProperty.value ? "F · dr" : "F · n ds";
       return `${formulaSymbol} ①–④: ${values.map((value) => format(value)).join(" / ")}`;
     });
-    const question = computed([circulationProperty], () =>
-      circulationProperty.value ? s.predictCurlStringProperty.value : s.predictDivergenceStringProperty.value,
-    );
-    const feedback = computed(properties, () => {
+    const questionText = () =>
+      circulationProperty.value ? s.predictCurlStringProperty.value : s.predictDivergenceStringProperty.value;
+    const question = computed([circulationProperty], questionText);
+    const plainQuestion = () => questionText().replace(/<[^>]+>/g, "");
+    const feedbackDependencies = [prediction.verdictProperty, prediction.answeredAsProperty, judgedAtProperty];
+    const feedback = computed(feedbackDependencies, () => {
       const verdict = prediction.verdictProperty.value;
       const answer = prediction.answeredAs;
-      if (verdict === null || answer === null) {
+      const judgedAt = judgedAtProperty.value;
+      if (verdict === null || answer === null || judgedAt === null) {
         return "";
       }
       const sentence = StringUtils.fillIn(s.predictAnswerStringProperty.value, {
         value: s[`${answer}StringProperty`].value.toLowerCase(),
+        x: format(judgedAt[0]),
+        y: format(judgedAt[1]),
       });
       return `${verdict === "right" ? s.predictRightStringProperty.value : s.predictWrongStringProperty.value} ${sentence}`;
     });
@@ -105,7 +111,7 @@ export class DivergenceVsCurlScreenView extends LabView {
         // The measurements answer the prediction, so the description holds them back too.
         return revealedProperty.value
           ? `${start} ${feedback.value} ${totalsText.value}. ${normalized.value}. ${exact.value.replace(/<[^>]+>/g, "")}. ${sides.value}.`
-          : `${start} ${question.value.replace(/<[^>]+>/g, "")} ${s.gateMeasureStringProperty.value}`;
+          : `${start} ${plainQuestion()} ${s.gateMeasureStringProperty.value}`;
       },
     );
     const plane = new Plane(new Range(-2.55, 2.55), new Range(-2.55, 2.55));
@@ -149,7 +155,8 @@ export class DivergenceVsCurlScreenView extends LabView {
     });
     addPointDrag(plot, plane, xProperty, yProperty, s.dragTargetStringProperty);
     // The upper-right corner resizes the square about its centre. Its offsets are summed, so every
-    // arrow key grows or shrinks the square by one step.
+    // arrow key grows or shrinks the square by one step. The corner sits at half the size, which can
+    // fall between hundredths, so only the resulting size is rounded.
     addPointGrip(plot, plane, {
       name: s.cornerStringProperty,
       position: () => [xProperty.value + sizeProperty.value / 2, yProperty.value + sizeProperty.value / 2],
@@ -158,6 +165,7 @@ export class DivergenceVsCurlScreenView extends LabView {
         sizeProperty.value = sizeProperty.range.constrainValue(toFixedNumber(reach, 2));
       },
       dependencies: [xProperty, yProperty, sizeProperty],
+      roundKeys: false,
       cursor: "nesw-resize",
     });
     const panelText = (value: typeof question, bold = false) =>
@@ -172,12 +180,27 @@ export class DivergenceVsCurlScreenView extends LabView {
         maxWidth: 300,
         fill: Colors.textColorProperty,
       });
-    const signButtons = signs.map((sign) => button(s[`${sign}StringProperty`], () => prediction.commit(sign)));
+    const verdictUtterance = new Utterance();
+    const predict = (sign: Sign) => {
+      model.predict(sign);
+      verdictUtterance.alert = `${feedback.value} ${totalsText.value}`;
+      choices.addAccessibleContextResponse(verdictUtterance);
+    };
+    const signButtons = signs.map((sign) => button(s[`${sign}StringProperty`], () => predict(sign)));
+    // The buttons say only "Positive", "Zero" and "Negative", so their group carries the question.
+    const choices = new HBox({
+      spacing: 8,
+      children: signButtons,
+      tagName: "div",
+      ariaRole: "group",
+      accessibleName: computed([circulationProperty], plainQuestion),
+      accessibleNameBehavior: (_node, behavior, label) => ({ ...behavior, ariaLabel: label }),
+    });
     const promptBox = new VBox({
       spacing: 8,
       align: "left",
       visibleProperty: predictFirstProperty,
-      children: [panelText(question, true), new HBox({ spacing: 8, children: signButtons }), panelText(feedback)],
+      children: [panelText(question, true), choices, panelText(feedback)],
     });
     const listParent = new Node();
     super(
@@ -215,7 +238,8 @@ export class DivergenceVsCurlScreenView extends LabView {
     const modeListener = (showCirculation: boolean) => {
       modeUtterance.alert = StringUtils.fillIn(
         showCirculation ? r.showingCirculationStringProperty.value : r.showingFluxStringProperty.value,
-        { totals: totalsText.value },
+        // A new mode asks a new question, and the totals would answer it.
+        { details: predictFirstProperty.value ? plainQuestion() : totalsText.value },
       );
       this.addAccessibleContextResponse(modeUtterance);
     };

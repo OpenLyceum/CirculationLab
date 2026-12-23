@@ -20,6 +20,11 @@ export type PointGripOptions = {
   dependencies: readonly TReadOnlyProperty<unknown>[];
   /** Snap pointer drags to the grip grid (default true). */
   snap?: boolean;
+  /**
+   * Round arrow-key moves to hundredths (default true). Pass false when the grip can sit between
+   * hundredths, so that `moveTo` gets the exact step and rounds its own result.
+   */
+  roundKeys?: boolean;
   cursor?: string;
 };
 
@@ -29,7 +34,7 @@ export type PointGripOptions = {
  * whole-plot drag surface. Returns the grip, so a view can hide it.
  */
 export function addPointGrip(plot: PlotCanvas, plane: Plane, options: PointGripOptions): Circle {
-  const { position, moveTo, snap = true } = options;
+  const { position, moveTo, snap = true, roundKeys = true } = options;
   const node = new Circle(9, {
     fill: CirculationLabColors.textColorProperty,
     stroke: CirculationLabColors.panelBackgroundColorProperty,
@@ -61,7 +66,7 @@ export function addPointGrip(plot: PlotCanvas, plane: Plane, options: PointGripO
         return new Vector2(x, -y);
       },
       set value(next: Vector2) {
-        moveTo([toFixedNumber(next.x, 2), toFixedNumber(-next.y, 2)]);
+        moveTo(roundKeys ? [toFixedNumber(next.x, 2), toFixedNumber(-next.y, 2)] : [next.x, -next.y]);
       },
     },
   });

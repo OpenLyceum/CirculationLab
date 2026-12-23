@@ -41,7 +41,7 @@ describe("predictFirst preference", () => {
     expect(evidence?.visible).toBe(true);
     preferences.predictFirstProperty.value = true;
     expect(evidence?.visible).toBe(false);
-    model.prediction.commit("positive");
+    model.predict("positive");
     expect(evidence?.visible).toBe(true);
   });
 });

@@ -1,8 +1,8 @@
-import { BooleanProperty, NumberProperty, StringUnionProperty } from "scenerystack/axon";
+import { BooleanProperty, NumberProperty, Property, StringUnionProperty } from "scenerystack/axon";
 import { Range } from "scenerystack/dot";
 import type { TModel } from "scenerystack/joist";
 import { Prediction } from "../../common/model/Prediction.js";
-import { curl, divergence, type Field, fields } from "../../common/model/VectorMath.js";
+import { curl, divergence, type Field, fields, type Point } from "../../common/model/VectorMath.js";
 
 /** The sign the student predicts for ∇ · F (flux mode) or (∇ × F)z (circulation mode) at the centre. */
 export const signs = ["positive", "zero", "negative"] as const;
@@ -17,9 +17,12 @@ export class DivergenceVsCurlModel implements TModel {
   /**
    * Before measuring, the student reads the field and predicts the sign of the divergence (or,
    * in circulation mode, the curl) at the square's centre. The measurements stay hidden until
-   * they commit; a new field or mode asks again, while moving the square keeps them shown.
+   * they commit; a new field or mode asks again, while moving the square keeps them shown, so the
+   * feedback names the point that was judged.
    */
   public readonly prediction = new Prediction<Sign>(() => this.sign, [this.fieldProperty, this.circulationProperty]);
+  /** Where the square was centred when the last prediction was judged: the sign can differ elsewhere. */
+  public readonly judgedAtProperty = new Property<Point | null>(null);
   public readonly properties = [
     this.fieldProperty,
     this.xProperty,
@@ -27,6 +30,12 @@ export class DivergenceVsCurlModel implements TModel {
     this.sizeProperty,
     this.circulationProperty,
   ] as const;
+
+  /** Commits the student's prediction for the square's present centre. */
+  public predict(choice: Sign): void {
+    this.judgedAtProperty.value = [this.xProperty.value, this.yProperty.value];
+    this.prediction.commit(choice);
+  }
 
   /** The sign of ∇ · F, or of (∇ × F)z in circulation mode, at the centre of the square. */
   public get sign(): Sign {
@@ -42,10 +51,12 @@ export class DivergenceVsCurlModel implements TModel {
       property.reset();
     }
     this.prediction.reset();
+    this.judgedAtProperty.reset();
   }
 
   public dispose(): void {
     this.prediction.dispose();
+    this.judgedAtProperty.dispose();
     for (const property of this.properties) {
       property.dispose();
     }

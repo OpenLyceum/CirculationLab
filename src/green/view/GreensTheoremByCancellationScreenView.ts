@@ -1,6 +1,6 @@
 import { Range } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
-import { DragListener, HBox, KeyboardListener, Node, Rectangle } from "scenerystack/scenery";
+import { DragListener, HBox, HotkeyData, KeyboardListener, Node, Rectangle } from "scenerystack/scenery";
 import type { ScreenViewOptions } from "scenerystack/sim";
 import { Utterance } from "scenerystack/utterance-queue";
 import { PLOT_HEIGHT, PLOT_WIDTH } from "../../CirculationLabConstants.js";
@@ -32,6 +32,7 @@ import {
 } from "../../common/model/VectorMath.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import { type GreensTheoremByCancellationModel, greenFields } from "../model/GreensTheoremByCancellationModel.js";
+import CellPickerHotkeyData from "./CellPickerHotkeyData.js";
 
 // Cell circulations are written on the cells while they stay legible.
 const MAX_LABELLED_CELLS = 16;
@@ -169,11 +170,12 @@ export class GreensTheoremByCancellationScreenView extends LabView {
     });
     const pairs = computed(properties, () => `${region().shared.length} × (w − w) = 0`);
     // One cell's circulation, and the curl estimate it approaches as the cells shrink.
-    const selected = computed([...properties, s.selectedStringProperty], () => {
+    const selectedText = () => {
       const cell = region().cells[selectedCellProperty.value];
       const own = cell ? format(boundaryCirculation(cell, flippedProperty.value, fieldProperty.value), 4) : "—";
       return `${s.selectedStringProperty.value}: ∮ F · dr = ${own}`;
-    });
+    };
+    const selected = computed([...properties, s.selectedStringProperty], selectedText);
     const estimate = computed([...properties, s.curlEstimateStringProperty], () => {
       const cell = region().cells[selectedCellProperty.value];
       const sign = flippedProperty.value ? -1 : 1;
@@ -235,7 +237,10 @@ export class GreensTheoremByCancellationScreenView extends LabView {
       },
     });
     const keys = new KeyboardListener({
-      keys: ["arrowLeft", "arrowRight", "arrowUp", "arrowDown", "escape"],
+      keyStringProperties: HotkeyData.combineKeyStringProperties([
+        CellPickerHotkeyData.CHOOSE,
+        CellPickerHotkeyData.CLEAR,
+      ]),
       fire: (_event, pressed) => {
         const { cells } = region();
         const current = cells[selectedCellProperty.value];
@@ -248,13 +253,13 @@ export class GreensTheoremByCancellationScreenView extends LabView {
           return;
         }
         const size = 1 / divisionsProperty.value;
-        const steps: Record<typeof pressed, Point> = {
+        const steps: Readonly<Record<string, Point>> = {
           arrowLeft: [-1, 0],
           arrowRight: [1, 0],
           arrowUp: [0, 1],
           arrowDown: [0, -1],
         };
-        const [dx, dy] = steps[pressed];
+        const [dx, dy] = steps[pressed] ?? [0, 0];
         const [cx, cy] = cellCenter(current);
         const next = cells.findIndex((cell) => {
           const [x, y] = cellCenter(cell);
@@ -311,7 +316,18 @@ export class GreensTheoremByCancellationScreenView extends LabView {
     };
     const cellUtterance = new Utterance();
     const cellListener = (index: number) => {
-      cellUtterance.alert = index >= 0 ? selected.value : r.cellClearedStringProperty.value;
+      const cell = region().cells[index];
+      if (cell) {
+        // Many cells share a value, so say which one this is by its centre on the axes.
+        const [x, y] = cellCenter(cell);
+        cellUtterance.alert = StringUtils.fillIn(r.cellSelectedStringProperty.value, {
+          x: format(x, 3),
+          y: format(y, 3),
+          selected: selectedText(),
+        });
+      } else {
+        cellUtterance.alert = r.cellClearedStringProperty.value;
+      }
       picker.addAccessibleContextResponse(cellUtterance);
     };
     stageProperty.lazyLink(stageListener);

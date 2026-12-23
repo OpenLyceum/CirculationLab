@@ -60,6 +60,8 @@ export function slider(label: TReadOnlyProperty<string>, value: NumberProperty, 
   const control = new HSlider(value, value.range, {
     accessibleName: label,
     keyboardStep: step,
+    // SceneryStack skips constrainValue for Shift+arrow, so a count needs whole fine and page steps too.
+    ...(step === 1 && { shiftKeyboardStep: step, pageKeyboardStep: step }),
     constrainValue: (next) => value.range.constrainValue(toFixedNumber(roundSymmetric(next / step) * step, 8)),
     pdomCreateAriaValueText: (current) => `${format(current ?? value.value)}${suffix}`,
     trackSize: new Dimension2(243, 4),

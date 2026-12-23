@@ -85,12 +85,12 @@
         "negative": "Négatif",
         "predictRight": "Exact.",
         "predictWrong": "Pas tout à fait.",
-        "predictAnswer": "Il vaut {{value}} au centre.",
+        "predictAnswer": "Au point ({{x}} ; {{y}}) de votre prédiction, il était {{value}}.",
         "gateMeasure": "Prédisez d’abord : le flux, la circulation et leurs limites apparaissent après votre réponse."
       },
       "responses": {
-        "showingCirculation": "Les côtés montrent la circulation. {{totals}}",
-        "showingFlux": "Les côtés montrent le flux. {{totals}}"
+        "showingCirculation": "Les côtés montrent la circulation. {{details}}",
+        "showingFlux": "Les côtés montrent le flux. {{details}}"
       },
       "heading": "Divergence et rotationnel"
     },
@@ -117,7 +117,14 @@
       },
       "responses": {
         "stageChanged": "Étape : {{stage}}. {{circulation}}",
-        "cellCleared": "Sélection de cellule effacée."
+        "cellCleared": "Sélection de cellule effacée.",
+        "cellSelected": "Cellule centrée en ({{x}} ; {{y}}). {{selected}}"
+      },
+      "keyboardHelp": {
+        "chooseCell": "Choisir une cellule",
+        "chooseCellDescription": "Choisissez une cellule voisine avec les touches fléchées",
+        "clearCell": "Effacer le choix",
+        "clearCellDescription": "Effacez la cellule choisie avec Échap"
       },
       "heading": "Le théorème de Green par annulation"
     },

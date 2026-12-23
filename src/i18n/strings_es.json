@@ -85,12 +85,12 @@
         "negative": "Negativo",
         "predictRight": "Correcto.",
         "predictWrong": "No exactamente.",
-        "predictAnswer": "Vale {{value}} en el centro.",
+        "predictAnswer": "En ({{x}}; {{y}}), donde hiciste la predicción, era {{value}}.",
         "gateMeasure": "Predice primero: el flujo, la circulación y sus límites aparecen cuando respondas."
       },
       "responses": {
-        "showingCirculation": "Los lados muestran la circulación. {{totals}}",
-        "showingFlux": "Los lados muestran el flujo. {{totals}}"
+        "showingCirculation": "Los lados muestran la circulación. {{details}}",
+        "showingFlux": "Los lados muestran el flujo. {{details}}"
       },
       "heading": "Divergencia y rotacional"
     },
@@ -117,7 +117,14 @@
       },
       "responses": {
         "stageChanged": "Etapa: {{stage}}. {{circulation}}",
-        "cellCleared": "Selección de celda borrada."
+        "cellCleared": "Selección de celda borrada.",
+        "cellSelected": "Celda con centro en ({{x}}; {{y}}). {{selected}}"
+      },
+      "keyboardHelp": {
+        "chooseCell": "Elegir una celda",
+        "chooseCellDescription": "Elige una celda vecina con las teclas de flecha",
+        "clearCell": "Borrar la selección",
+        "clearCellDescription": "Borra la celda elegida con Escape"
       },
       "heading": "El teorema de Green por cancelación"
     },

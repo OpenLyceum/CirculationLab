@@ -18,7 +18,8 @@ export class GreensTheoremByCancellationModel implements TModel {
     validValues: greenFields,
   });
   public readonly lShapeProperty = new BooleanProperty(false);
-  public readonly divisionsProperty = new NumberProperty(2, { range: new Range(1, 4) });
+  /** Cells per unit length. A whole number, or the tiling would no longer fit the region. */
+  public readonly divisionsProperty = new NumberProperty(2, { numberType: "Integer", range: new Range(1, 4) });
   public readonly stageProperty = new NumberProperty(0, { range: new Range(0, 2) });
   public readonly flippedProperty = new BooleanProperty(false);
   /** Index of the highlighted cell in `tiledRegion(...).cells`, or −1 for none. */
